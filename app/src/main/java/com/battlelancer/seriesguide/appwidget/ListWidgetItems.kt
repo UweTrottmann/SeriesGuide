@@ -317,6 +317,12 @@ class ListWidgetItems(
     }
 
     private fun maybeSetPoster(rv: RemoteViews, posterPath: String?) {
+        // Note: could use networkPolicy(NetworkPolicy.OFFLINE) to avoid network requests, but this
+        // breaks use cases like only using the widget, shows getting added via Cloud, ...
+        //
+        // Making that work would require fetching missing images in the background. But that would
+        // get too complicated. In most cases few images should be fetched. Should this ever take
+        // too long, the timeout in ListWidgetProvider will stop waiting and skip the update.
         val poster = try {
             ImageTools.loadWithPicasso(
                 context,
