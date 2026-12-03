@@ -66,7 +66,7 @@ fun MfaEnrollmentScreen(
     val isLoading = remember { mutableStateOf(false) }
     val error = remember { mutableStateOf<String?>(null) }
     val lastException = remember { mutableStateOf<Exception?>(null) }
-    val enrolledFactors = remember { mutableStateOf(user.multiFactor.enrolledFactors) }
+    val enrolledFactors = remember { mutableStateOf(user.multiFactor.enrolledFactors.toList()) }
 
     val totpSecret = remember { mutableStateOf<TotpSecret?>(null) }
     val totpQrCodeUrl = remember { mutableStateOf<String?>(null) }
@@ -178,7 +178,7 @@ fun MfaEnrollmentScreen(
                     user.multiFactor.unenroll(factorInfo).addOnCompleteListener { task ->
                         if (task.isSuccessful) {
                             // Refresh the enrolled factors list
-                            enrolledFactors.value = user.multiFactor.enrolledFactors
+                            enrolledFactors.value = user.multiFactor.enrolledFactors.toList()
                             error.value = null
                         } else {
                             error.value = task.exception?.message
@@ -231,7 +231,7 @@ fun MfaEnrollmentScreen(
                     }
 
                     // Refresh enrolled factors after successful enrollment
-                    enrolledFactors.value = user.multiFactor.enrolledFactors
+                    enrolledFactors.value = user.multiFactor.enrolledFactors.toList()
 
                     if (configuration.enableRecoveryCodes) {
                         recoveryCodes.value = generateRecoveryCodes()
