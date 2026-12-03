@@ -48,7 +48,7 @@ class ListWidgetRemoteViewsFactory(
 
     override fun getViewTypeCount(): Int = 2 // Different view layout for dark and light theme.
 
-    override fun getItemId(position: Int): Long = position.toLong()
+    override fun getItemId(position: Int): Long = items.getItemId(position)
 
     override fun hasStableIds(): Boolean = true
 
