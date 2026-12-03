@@ -211,11 +211,17 @@ class ListWidgetProvider : AppWidgetProvider() {
          * Limit the number of widget items if [usePrebuiltItems].
          *
          * Then *all* items (including their poster bitmaps) are built and sent with every widget
-         * update. So pick a much smaller number than [ListWidgetRemoteViewsFactory] to reduce lag,
+         * update. So pick a smaller number than [ListWidgetRemoteViewsFactory] to reduce lag,
          * for example after marking an episode on the widget watched. But still large enough so a
          * widget at full height on a portrait tablet screen has some items to scroll.
+         *
+         * Android 17+ caps the bitmap memory of a widget at 6 * screen width * screen height bytes.
+         * https://developer.android.com/about/versions/17/behavior-changes-17#memory-limit-widget
+         * A large font poster (30x44 dp, ARGB_8888) uses 4 * 30 * 44 * density^2 = 5280 * density^2
+         * bytes. Even on the smallest supported screen (320x480 dp) about 174 posters fit
+         * (6 * 320 * 480 / 5280), regardless of the screen density.
          */
-        private const val PREBUILT_ITEMS_LIMIT = 25
+        private const val PREBUILT_ITEMS_LIMIT = 50
 
         /**
          * Run updates one after another, so they finish in the order they were requested.
