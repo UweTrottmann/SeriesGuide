@@ -6,10 +6,8 @@ package com.battlelancer.seriesguide.appwidget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
-import com.battlelancer.seriesguide.util.AndroidTools
 
 /**
  * [RemoteViewsService.RemoteViewsFactory] that supplies the actual item contents and layouts
@@ -46,7 +44,7 @@ class ListWidgetRemoteViewsFactory(
     override fun getLoadingView(): RemoteViews =
         RemoteViews(context.packageName, items.getRowLayoutResId())
 
-    override fun getViewTypeCount(): Int = 2 // Different view layout for dark and light theme.
+    override fun getViewTypeCount(): Int = ListWidgetItems.VIEW_TYPE_COUNT
 
     override fun getItemId(position: Int): Long = items.getItemId(position)
 
@@ -64,20 +62,7 @@ class ListWidgetRemoteViewsFactory(
     companion object {
         /**
          * Limit the number of widget items to reduce memory consumption and improve performance.
-         *
-         * On Google's Android 16, the system calls [RemoteViewsService.RemoteViewsFactory.getViewAt]
-         * for *all* items even when just [AppWidgetManager.updateAppWidget] is called. So pick a
-         * much smaller number to reduce lag, for example after marking an episode on the widget
-         * watched. But still large enough so a widget at full height on a portrait tablet screen
-         * has some items to scroll.
-         *
-         * Keep the regular limit for Samsung devices, they appear to continue to use their custom
-         * widget update implementation that is not affected by this issue.
-         *
-         * See [ListWidgetProvider.onUpdate] for details.
          */
-        private val WIDGET_ITEMS_LIMIT =
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM
-                || AndroidTools.isManufacturerSamsung) 100 else 25
+        private const val WIDGET_ITEMS_LIMIT = 100
     }
 }

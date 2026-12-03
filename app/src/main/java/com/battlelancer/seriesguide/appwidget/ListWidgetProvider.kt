@@ -17,9 +17,12 @@ import android.os.SystemClock
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.core.app.TaskStackBuilder
 import androidx.core.content.getSystemService
 import com.battlelancer.seriesguide.R
+import com.battlelancer.seriesguide.SgApp
+import com.battlelancer.seriesguide.appwidget.ListWidgetProvider.Companion.UPDATE_TIMEOUT_MS
 import com.battlelancer.seriesguide.settings.WidgetSettings
 import com.battlelancer.seriesguide.settings.WidgetSettings.WidgetTheme
 import com.battlelancer.seriesguide.shows.ShowsActivityImpl
@@ -28,8 +31,14 @@ import com.battlelancer.seriesguide.shows.episodes.EpisodesActivity
 import com.battlelancer.seriesguide.ui.ShowsActivity
 import com.battlelancer.seriesguide.util.AndroidTools
 import com.battlelancer.seriesguide.util.PendingIntentCompat
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.util.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * [AppWidgetProvider] for the list widget handles general widget layout and theme
@@ -112,38 +121,9 @@ class ListWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        for (appWidgetId in appWidgetIds) {
-            // On Android 16, how the system updates collection widgets has significantly changed
-            // (and as a result been broken).
-            //
-            // First, AppWidgetManager.updateAppWidget(int, RemoteViews) also updates RemoteViews
-            // of the collection items (as usual through RemoteViewsFactory#getViewAt) which usually
-            // shouldn't happen unless AppWidgetManager.notifyAppWidgetViewDataChanged(int, int) is
-            // called.
-            //
-            // Also, it calls getViewAt for *all* items, not just the visible ones.
-            //
-            // Also, it updates items immediately, not just once when returning to the home screen.
-            //
-            // Second, when using AppWidgetManager.notifyAppWidgetViewDataChanged(int, int) to
-            // update the collection items, any bitmaps aren't updated. For example when marking an
-            // episode watched and its item is replaced with new data, the show poster bitmap isn't
-            // replaced with the new bitmap.
-            //
-            // However, this only applies to Google's version of Android. Samsung's version of
-            // Android had and still has a custom implementation that updates widgets. Their
-            // implementation seems not affected by these issues.
-            //
-            // So on all platforms and devices, just always (regardless if the widget is added or
-            // only updated) call updateAppWidget followed by notifyAppWidgetViewDataChanged.
-            // On versions prior Android 16 and Samsung's version of Android 16 everything should
-            // work as expected.
-            // On Google's version of Android 16, items will be loaded twice. This reduces
-            // responsiveness of the widget, but at least will display the correct bitmaps. Until
-            // they hopefully fix their implementation.
-            updateWidget(context, appWidgetManager, appWidgetId)
-            updateWidgetCollectionItems(appWidgetManager, appWidgetId)
-        }
+        // Keep the receiver alive while updating in the background.
+        val pendingResult = goAsync()
+        updateWidgets(context, appWidgetIds) { pendingResult.finish() }
         scheduleWidgetsUpdateAlarm(context)
     }
 
@@ -170,7 +150,9 @@ class ListWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle?
     ) {
         Timber.i("onAppWidgetOptionsChanged")
-        updateWidget(context, appWidgetManager, appWidgetId)
+        // Keep the receiver alive while updating in the background.
+        val pendingResult = goAsync()
+        updateWidgets(context, intArrayOf(appWidgetId)) { pendingResult.finish() }
     }
 
     private fun buildDataChangedPendingIntent(context: Context): PendingIntent {
@@ -199,6 +181,54 @@ class ListWidgetProvider : AppWidgetProvider() {
         private val random = Random()
 
         /**
+         * Whether to prebuild collection items and set them with the widget [RemoteViews] instead
+         * of providing them through [ListWidgetService].
+         *
+         * On Google's version of Android 16 and up, how the system updates collection widgets has
+         * significantly changed (and as a result been broken):
+         *
+         * - [AppWidgetManager.updateAppWidget] also loads *all* collection items (through
+         *   [ListWidgetRemoteViewsFactory.getViewAt]), not just the visible ones, and immediately,
+         *   not just when returning to the home screen.
+         * - [AppWidgetManager.notifyAppWidgetViewDataChanged] does not update bitmaps. For example
+         *   when marking an episode watched and its item is replaced with the next episode of
+         *   another show, the show poster isn't replaced.
+         *
+         * Samsung's version of Android had and still has a custom implementation that updates
+         * widgets, which seems not affected by these issues. So keep using the service there as it
+         * only loads visible items.
+         *
+         * Not rewriting for Jetpack Glance as it's just a wrapper around the RemoteViews APIs.
+         * If at all, wait for the Remote Compose APIs to stabilize and use them instead.
+         * https://developer.android.com/jetpack/androidx/releases/compose-remote
+         * https://github.com/android/platform-samples/tree/main/samples/user-interface/appwidgets
+         */
+        @ChecksSdkIntAtLeast(api = Build.VERSION_CODES.BAKLAVA)
+        val usePrebuiltItems = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
+                && !AndroidTools.isManufacturerSamsung
+
+        /**
+         * Limit the number of widget items if [usePrebuiltItems].
+         *
+         * Then *all* items (including their poster bitmaps) are built and sent with every widget
+         * update. So pick a much smaller number than [ListWidgetRemoteViewsFactory] to reduce lag,
+         * for example after marking an episode on the widget watched. But still large enough so a
+         * widget at full height on a portrait tablet screen has some items to scroll.
+         */
+        private const val PREBUILT_ITEMS_LIMIT = 25
+
+        /**
+         * Run updates one after another, so they finish in the order they were requested.
+         */
+        private val updateDispatcher = Dispatchers.IO.limitedParallelism(1)
+
+        /**
+         * Broadcast receivers kept alive with goAsync are killed after about 10 seconds, so stop
+         * waiting for updates to finish before that.
+         */
+        private const val UPDATE_TIMEOUT_MS = 8 * DateUtils.SECOND_IN_MILLIS
+
+        /**
          * Send broadcast to update lists of all list widgets.
          */
         @JvmStatic
@@ -207,38 +237,83 @@ class ListWidgetProvider : AppWidgetProvider() {
         }
 
         /**
-         * Update the [RemoteViews] of the given widget.
+         * Updates the given widgets including their collection items in the background.
          *
-         * Note that since Android 16 this also updates the collection items. And also immediately,
-         * not just when returning to the home screen.
+         * Calls [onFinished] once done or, if updating takes longer than [UPDATE_TIMEOUT_MS], once
+         * that time has passed (updating continues).
          */
-        fun updateWidget(
+        fun updateWidgets(
+            context: Context,
+            appWidgetIds: IntArray,
+            onFinished: (() -> Unit)? = null
+        ) {
+            val appContext = context.applicationContext
+            val appWidgetManager = AppWidgetManager.getInstance(appContext)
+            SgApp.coroutineScope.launch {
+                try {
+                    val updateJob = launch(updateDispatcher) {
+                        for (appWidgetId in appWidgetIds) {
+                            try {
+                                updateWidget(appContext, appWidgetManager, appWidgetId)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                Timber.e(e, "Failed to update widget %d", appWidgetId)
+                            }
+                        }
+                    }
+                    if (withTimeoutOrNull(UPDATE_TIMEOUT_MS.milliseconds) { updateJob.join() } == null) {
+                        Timber.w("updateWidgets: not finished after %d ms", UPDATE_TIMEOUT_MS)
+                    }
+                } finally {
+                    onFinished?.invoke()
+                }
+            }
+        }
+
+        /**
+         * Updates the [RemoteViews] of the given widget and its collection items.
+         *
+         * Does blocking database and disk access, so do not call on the main thread.
+         */
+        private suspend fun updateWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val rv = buildRemoteViews(context, appWidgetManager, appWidgetId)
+            val items = if (usePrebuiltItems) {
+                ListWidgetItems(context, appWidgetId).run {
+                    load(PREBUILT_ITEMS_LIMIT)
+                    buildRemoteCollectionItems()
+                }
+            } else null
+            val rv = buildRemoteViews(context, appWidgetManager, appWidgetId, items)
             appWidgetManager.updateAppWidget(appWidgetId, rv)
+
+            if (!usePrebuiltItems) {
+                // Update collection items through ListWidgetService.
+                // Note: broken for API 25 Google stock launcher if called right away,
+                // so delay notify there.
+                // https://code.google.com/p/android/issues/detail?id=228575
+                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.N_MR1) {
+                    delay(300.milliseconds)
+                }
+                @Suppress("DEPRECATION")
+                appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.list_view)
+            }
         }
 
-        fun updateWidgetCollectionItems(
-            appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
-        ) {
-
-            // Update RemoteViews of collection items
-            // Keep using existing adapter-based APIs as long as possible,
-            // the new widget API only allows a fixed set of pre-built items.
-            @Suppress("DEPRECATION")
-            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.list_view)
-        }
-
+        /**
+         * Builds the [RemoteViews] of the widget. If [usePrebuiltItems], [items] must be given.
+         */
         private fun buildRemoteViews(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
+            appWidgetId: Int,
+            items: RemoteViews.RemoteCollectionItems?
         ): RemoteViews {
-            // Setup intent pointing to RemoteViewsService providing the views for the collection.
+            // Set up intent pointing to RemoteViewsService providing the views for the collection.
+            // Note: also used to make the item click template unique for each widget.
             val intent = Intent(context, ListWidgetService::class.java)
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             /*
@@ -279,10 +354,14 @@ class ListWidgetProvider : AppWidgetProvider() {
 
             // Build widget views.
             val rv = RemoteViews(context.packageName, layoutResId).also {
-                // Keep using existing adapter-based APIs as long as possible,
-                // the new widget API only allows a fixed set of pre-built items.
-                @Suppress("DEPRECATION")
-                it.setRemoteAdapter(R.id.list_view, intent)
+                if (usePrebuiltItems) {
+                    it.setRemoteAdapter(R.id.list_view, requireNotNull(items))
+                } else {
+                    // Keep using existing adapter-based APIs where possible,
+                    // the new widget API requires to build all items upfront.
+                    @Suppress("DEPRECATION")
+                    it.setRemoteAdapter(R.id.list_view, intent)
+                }
                 // The empty view is displayed when the collection has no items. It
                 // should be a sibling of the collection view.
                 it.setEmptyView(R.id.list_view, R.id.empty_view)
