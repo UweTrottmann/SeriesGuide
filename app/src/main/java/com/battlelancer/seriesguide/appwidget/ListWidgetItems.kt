@@ -135,6 +135,19 @@ class ListWidgetItems(
             else -> throw UnsupportedOperationException("Invalid widget type")
         }
 
+    /**
+     * Returns a stable id for the item at [position]: the show id for the shows widget, the
+     * episode id otherwise. If there is no data for the position, returns a negative id that can
+     * not collide with database ids.
+     */
+    fun getItemId(position: Int): Long {
+        return if (widgetType == WidgetSettings.Type.SHOWS) {
+            shows.getOrNull(position)?.id
+        } else {
+            episodesWithShow.getOrNull(position)?.id
+        } ?: (-1L - position)
+    }
+
     fun getRowLayoutResId(): Int {
         return when (theme) {
             WidgetTheme.DARK -> if (isLargeFont) R.layout.appwidget_row_dark_large else R.layout.appwidget_row_dark
