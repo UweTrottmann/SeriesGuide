@@ -162,7 +162,7 @@ mockito = "org.mockito:mockito-core:5.23.0"
 # https://github.com/mockito/mockito-kotlin/releases
 mockito-kotlin = "org.mockito.kotlin:mockito-kotlin:6.3.0"
 # https://github.com/robolectric/robolectric/releases/
-robolectric = "org.robolectric:robolectric:4.16"
+robolectric = "org.robolectric:robolectric:4.18.1"
 # https://developer.android.com/jetpack/androidx/releases/test
 androidx-test-core = "androidx.test:core:1.7.0"
 androidx-test-espresso-contrib = "androidx.test.espresso:espresso-contrib:3.7.0"
