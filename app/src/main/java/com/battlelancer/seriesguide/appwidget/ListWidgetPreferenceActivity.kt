@@ -7,8 +7,6 @@ import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.ui.BaseThemeActivity
 import com.battlelancer.seriesguide.ui.SinglePaneActivity
@@ -59,15 +57,8 @@ class ListWidgetPreferenceActivity : BaseThemeActivity() {
      * Called by [ListWidgetPreferenceFragment] to update a widget once preferences have changed.
      */
     fun updateWidget() {
-        val appWidgetManager = AppWidgetManager.getInstance(this)
-        ListWidgetProvider.updateWidget(this, appWidgetManager, appWidgetId)
-
-        // Note: broken for API 25 Google stock launcher, work around by delaying notify.
-        // https://code.google.com/p/android/issues/detail?id=228575
-        val runnable = Runnable {
-            ListWidgetProvider.updateWidgetCollectionItems(appWidgetManager, appWidgetId)
-        }
-        Handler(Looper.getMainLooper()).postDelayed(runnable, 300)
+        // Not bound to this activity, so finishing it does not cancel the update.
+        ListWidgetProvider.updateWidgets(this, intArrayOf(appWidgetId))
 
         setWidgetResult(Activity.RESULT_OK)
         finish()

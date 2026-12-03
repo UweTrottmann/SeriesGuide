@@ -5,10 +5,12 @@ package com.battlelancer.seriesguide.appwidget
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.RequiresApi
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.provider.SeriesGuideContract.SgShow2Columns
@@ -216,6 +218,21 @@ class ListWidgetItems(
         }
     }
 
+    /**
+     * Builds all items to set them with [RemoteViews.setRemoteAdapter] instead of using
+     * [ListWidgetService]. Call [load] before.
+     */
+    @RequiresApi(Build.VERSION_CODES.S)
+    fun buildRemoteCollectionItems(): RemoteViews.RemoteCollectionItems {
+        val builder = RemoteViews.RemoteCollectionItems.Builder()
+            .setHasStableIds(true)
+            .setViewTypeCount(VIEW_TYPE_COUNT)
+        for (position in 0 until count) {
+            builder.addItem(getItemId(position), buildRemoteViewsFor(position))
+        }
+        return builder.build()
+    }
+
     private fun bindViewAt(
         rv: RemoteViews,
         episodeId: Long?,
@@ -341,5 +358,12 @@ class ListWidgetItems(
         } else {
             rv.setImageViewResource(R.id.widgetPoster, R.drawable.ic_photo_gray_24dp)
         }
+    }
+
+    companion object {
+        /**
+         * Different view layout for dark and light theme.
+         */
+        const val VIEW_TYPE_COUNT = 2
     }
 }
