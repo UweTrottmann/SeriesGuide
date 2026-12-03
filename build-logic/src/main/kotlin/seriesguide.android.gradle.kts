@@ -21,12 +21,12 @@ fun CommonExtension.configureAndroid() {
 
 extensions.findByType<ApplicationExtension>()?.apply {
     configureAndroid()
-    defaultConfig.targetSdk = 36 // Android 16 (BAKLAVA)
+    defaultConfig.targetSdk = 37 // Android 17 (CINNAMON_BUN)
 }
 
 extensions.findByType<LibraryExtension>()?.apply {
     configureAndroid()
     // Should match with application configuration
-    lint.targetSdk = 36
-    testOptions.targetSdk = 36
+    lint.targetSdk = 37
+    testOptions.targetSdk = 37
 }
