@@ -35,11 +35,11 @@
             android:layout_height="match_parent"
             android:background="?attr/sgColorBackgroundDim">
 
-            <ProgressBar
+            <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/progressBarDebugLog"
-                style="?android:attr/progressBarStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:indeterminate="true"
                 android:layout_gravity="center" />
 
         </FrameLayout>

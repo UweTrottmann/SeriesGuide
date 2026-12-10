@@ -209,6 +209,7 @@
             app:layout_constraintTop_toBottomOf="@+id/textViewEpisodesWatched"
             tools:text="61 days 13 hours 29 minutes" />
 
+        <!-- 24dp indicator + 2x 4dp inset = 32dp size. -->
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progressBarEpisodesRuntime"
             android:layout_width="wrap_content"
