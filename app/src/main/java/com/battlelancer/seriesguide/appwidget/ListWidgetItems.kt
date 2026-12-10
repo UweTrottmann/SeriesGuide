@@ -42,12 +42,28 @@ class ListWidgetItems(
     private val appWidgetId: Int
 ) {
 
-    private val shows = mutableListOf<SgShow2ForLists>()
-    private val episodesWithShow = mutableListOf<SgEpisode2WithShow>()
-    private var widgetType = 0
+    /**
+     * An item of the widget, independent of the widget type.
+     *
+     * @param id Stable id: the show id for the shows widget, the episode id otherwise.
+     * @param episodeId If null, the item can not be clicked.
+     */
+    private data class WidgetItem(
+        val id: Long,
+        val episodeId: Long?,
+        val episodeDescription: String,
+        val actualRelease: Date?,
+        val network: String?,
+        val showTitle: String,
+        val posterPath: String?,
+        val episodeFlag: Int
+    )
+
+    private var items: List<WidgetItem> = emptyList()
     private var theme = WidgetTheme.SYSTEM
     private var isLargeFont = false
     private var isHideWatchButton = false
+    private var isDisplayExactDate = false
 
     /**
      * Loads (or reloads) settings and data of the widget, at most [limit] items.
@@ -55,64 +71,80 @@ class ListWidgetItems(
     fun load(limit: Int) {
         Timber.d("load for appWidgetId=%d", appWidgetId)
 
-        // Clear any existing data.
-        shows.clear()
-        episodesWithShow.clear()
+        theme = WidgetSettings.getTheme(context, appWidgetId)
+        isLargeFont = WidgetSettings.isLargeFont(context, appWidgetId)
+        isHideWatchButton = WidgetSettings.isHideWatchButton(context, appWidgetId)
+        isDisplayExactDate = DisplaySettings.isDisplayExactDate(context)
 
-        val widgetType = WidgetSettings.getWidgetListType(context, appWidgetId)
-        this.widgetType = widgetType
-        this.theme = WidgetSettings.getTheme(context, appWidgetId)
-        this.isLargeFont = WidgetSettings.isLargeFont(context, appWidgetId)
-        this.isHideWatchButton = WidgetSettings.isHideWatchButton(context, appWidgetId)
-
-        when (widgetType) {
-            WidgetSettings.Type.SHOWS -> {
-                // Exclude hidden and without next episode.
-                val selection = StringBuilder(SgShow2Columns.SELECTION_NO_HIDDEN)
-                    .append(" AND ").append(SgShow2Columns.SELECTION_HAS_NEXT_EPISODE)
-
-                // Optionally only favorites.
-                if (WidgetSettings.isOnlyFavoriteShows(context, appWidgetId)) {
-                    selection.append(" AND ").append(SgShow2Columns.SELECTION_FAVORITES)
-                }
-
-                // If next episode is in the future and upcoming range is not all,
-                // exclude if too far into the future.
-                val timeInAnHour = System.currentTimeMillis() + DateUtils.HOUR_IN_MILLIS
-                val upcomingLimitInDays = AdvancedSettings.getUpcomingLimitInDays(context)
-                if (upcomingLimitInDays != -1) {
-                    val maxReleaseDate =
-                        (timeInAnHour + upcomingLimitInDays * DateUtils.DAY_IN_MILLIS)
-                    selection.append(" AND ")
-                        .append(SgShow2Columns.NEXTAIRDATEMS)
-                        .append("<=")
-                        .append(maxReleaseDate)
-                }
-
-                // Sort based on user preference.
-                val orderClause = ShowsDistillationSettings.getSortQuery2(
-                    WidgetSettings.getWidgetShowsSortOrderId(context, appWidgetId),
-                    false,
-                    DisplaySettings.isSortOrderIgnoringArticles(context)
-                )
-
-                // Run query
-                val query = "SELECT * FROM ${Tables.SG_SHOW}" +
-                        " WHERE $selection" +
-                        " ORDER BY $orderClause" +
-                        " LIMIT $limit"
-                val results = SgRoomDatabase.getInstance(context).sgShow2Helper()
-                    .getShows(SimpleSQLiteQuery(query))
-                shows.addAll(results)
-            }
-
-            WidgetSettings.Type.RECENT -> getUpcomingElseRecentEpisodes(false, limit)
-            WidgetSettings.Type.UPCOMING -> getUpcomingElseRecentEpisodes(true, limit)
+        items = when (WidgetSettings.getWidgetListType(context, appWidgetId)) {
+            WidgetSettings.Type.SHOWS -> loadShows(limit)
+            WidgetSettings.Type.RECENT -> loadUpcomingElseRecentEpisodes(false, limit)
+            WidgetSettings.Type.UPCOMING -> loadUpcomingElseRecentEpisodes(true, limit)
             else -> throw UnsupportedOperationException("Widget type not supported")
         }
     }
 
-    private fun getUpcomingElseRecentEpisodes(isUpcomingElseRecent: Boolean, limit: Int) {
+    private fun loadShows(limit: Int): List<WidgetItem> {
+        // Exclude hidden and without next episode.
+        val selection = StringBuilder(SgShow2Columns.SELECTION_NO_HIDDEN)
+            .append(" AND ").append(SgShow2Columns.SELECTION_HAS_NEXT_EPISODE)
+
+        // Optionally only favorites.
+        if (WidgetSettings.isOnlyFavoriteShows(context, appWidgetId)) {
+            selection.append(" AND ").append(SgShow2Columns.SELECTION_FAVORITES)
+        }
+
+        // If next episode is in the future and upcoming range is not all,
+        // exclude if too far into the future.
+        val timeInAnHour = System.currentTimeMillis() + DateUtils.HOUR_IN_MILLIS
+        val upcomingLimitInDays = AdvancedSettings.getUpcomingLimitInDays(context)
+        if (upcomingLimitInDays != -1) {
+            val maxReleaseDate =
+                (timeInAnHour + upcomingLimitInDays * DateUtils.DAY_IN_MILLIS)
+            selection.append(" AND ")
+                .append(SgShow2Columns.NEXTAIRDATEMS)
+                .append("<=")
+                .append(maxReleaseDate)
+        }
+
+        // Sort based on user preference.
+        val orderClause = ShowsDistillationSettings.getSortQuery2(
+            WidgetSettings.getWidgetShowsSortOrderId(context, appWidgetId),
+            false,
+            DisplaySettings.isSortOrderIgnoringArticles(context)
+        )
+
+        // Run query
+        val query = "SELECT * FROM ${Tables.SG_SHOW}" +
+                " WHERE $selection" +
+                " ORDER BY $orderClause" +
+                " LIMIT $limit"
+        val shows = SgRoomDatabase.getInstance(context).sgShow2Helper()
+            .getShows(SimpleSQLiteQuery(query))
+
+        return shows.map { show -> show.toItem() }
+    }
+
+    private fun SgShow2ForLists.toItem(): WidgetItem {
+        val hasNextEpisode = nextText.isNotEmpty()
+        return WidgetItem(
+            id = id,
+            episodeId = nextEpisode?.toLongOrNull(),
+            episodeDescription = nextText,
+            actualRelease = if (hasNextEpisode) {
+                TimeTools.applyUserOffset(context, nextAirdateMs)
+            } else null,
+            network = network,
+            showTitle = title,
+            posterPath = posterSmall,
+            episodeFlag = EpisodeFlags.UNWATCHED // next episode always not watched
+        )
+    }
+
+    private fun loadUpcomingElseRecentEpisodes(
+        isUpcomingElseRecent: Boolean,
+        limit: Int
+    ): List<WidgetItem> {
         val query = SgEpisode2WithShow.buildEpisodesWithShowQuery(
             context,
             isUpcomingElseRecent,
@@ -122,33 +154,45 @@ class ListWidgetItems(
             isOnlyCollected = WidgetSettings.isOnlyCollectedEpisodes(context, appWidgetId),
             isOnlyPremieres = WidgetSettings.isOnlyPremieres(context, appWidgetId)
         )
-        val results = SgRoomDatabase.getInstance(context).sgEpisode2Helper()
+        val episodes = SgRoomDatabase.getInstance(context).sgEpisode2Helper()
             .getEpisodesWithShow(SimpleSQLiteQuery("$query LIMIT $limit"))
-        episodesWithShow.addAll(results)
+
+        val preventSpoilers = DisplaySettings.preventSpoilers(context)
+        return episodes.map { episode -> episode.toItem(preventSpoilers) }
+    }
+
+    private fun SgEpisode2WithShow.toItem(preventSpoilers: Boolean): WidgetItem {
+        val titleOrNull = if (preventSpoilers && EpisodeTools.isUnwatched(watched)) {
+            null
+        } else {
+            episodetitle
+        }
+        return WidgetItem(
+            id = id,
+            episodeId = id,
+            episodeDescription = TextTools.getNextEpisodeString(
+                context,
+                season,
+                episodenumber,
+                titleOrNull
+            ),
+            actualRelease = TimeTools.applyUserOffset(context, episode_firstairedms),
+            network = network,
+            showTitle = seriestitle,
+            posterPath = series_poster_small,
+            episodeFlag = watched
+        )
     }
 
     val count: Int
-        get() = when (widgetType) {
-            WidgetSettings.Type.SHOWS -> shows.size
-
-            WidgetSettings.Type.RECENT,
-            WidgetSettings.Type.UPCOMING -> episodesWithShow.size
-
-            else -> throw UnsupportedOperationException("Invalid widget type")
-        }
+        get() = items.size
 
     /**
      * Returns a stable id for the item at [position]: the show id for the shows widget, the
      * episode id otherwise. If there is no data for the position, returns a negative id that can
      * not collide with database ids.
      */
-    fun getItemId(position: Int): Long {
-        return if (widgetType == WidgetSettings.Type.SHOWS) {
-            shows.getOrNull(position)?.id
-        } else {
-            episodesWithShow.getOrNull(position)?.id
-        } ?: (-1L - position)
-    }
+    fun getItemId(position: Int): Long = items.getOrNull(position)?.id ?: (-1L - position)
 
     fun getRowLayoutResId(): Int {
         return when (theme) {
@@ -163,6 +207,7 @@ class ListWidgetItems(
      * returns an empty item.
      */
     fun buildRemoteViewsFor(position: Int): RemoteViews {
+        // Uncomment for debugging
 //        if (BuildConfig.DEBUG) {
 //            Timber.d("buildRemoteViewsFor position=%d", position)
 //        }
@@ -170,52 +215,9 @@ class ListWidgetItems(
         // Build a remote views collection item.
         val rv = RemoteViews(context.packageName, getRowLayoutResId())
 
-        if (widgetType == WidgetSettings.Type.SHOWS) {
-            val show = shows.getOrNull(position)
-                ?: return rv // No data: empty item.
-
-            val hasNextEpisode = show.nextText.isNotEmpty()
-            val episodeDescription = show.nextText
-            val actualRelease = if (hasNextEpisode) {
-                TimeTools.applyUserOffset(context, show.nextAirdateMs)
-            } else null
-            return bindViewAt(
-                rv,
-                show.nextEpisode?.toLongOrNull(),
-                episodeDescription,
-                actualRelease,
-                show.network,
-                show.title,
-                show.posterSmall,
-                EpisodeFlags.UNWATCHED // next episode always not watched
-            )
-        } else {
-            val episode = episodesWithShow.getOrNull(position)
-                ?: return rv // No data: empty item.
-
-            val titleOrNull = if (DisplaySettings.preventSpoilers(context)
-                && EpisodeTools.isUnwatched(episode.watched)) {
-                null
-            } else {
-                episode.episodetitle
-            }
-            val episodeDescription = TextTools.getNextEpisodeString(
-                context,
-                episode.season,
-                episode.episodenumber,
-                titleOrNull
-            )
-            return bindViewAt(
-                rv,
-                episode.id,
-                episodeDescription,
-                actualRelease = TimeTools.applyUserOffset(context, episode.episode_firstairedms),
-                episode.network,
-                episode.seriestitle,
-                episode.series_poster_small,
-                episode.watched
-            )
-        }
+        val item = items.getOrNull(position)
+            ?: return rv // No data: empty item.
+        return bindViewAt(rv, item)
     }
 
     /**
@@ -233,16 +235,11 @@ class ListWidgetItems(
         return builder.build()
     }
 
-    private fun bindViewAt(
-        rv: RemoteViews,
-        episodeId: Long?,
-        episodeDescription: String,
-        actualRelease: Date?,
-        network: String?,
-        showTitle: String,
-        posterPath: String?,
-        episodeFlag: Int
-    ): RemoteViews {
+    private fun bindViewAt(rv: RemoteViews, item: WidgetItem): RemoteViews {
+        val episodeId = item.episodeId
+        val episodeFlag = item.episodeFlag
+        val actualRelease = item.actualRelease
+
         // Set the fill-in intents for the collection item.
         if (episodeId != null) {
             // Display details
@@ -295,12 +292,12 @@ class ListWidgetItems(
         }
 
         // Set episode description.
-        rv.setTextViewText(R.id.textViewWidgetEpisode, episodeDescription)
+        rv.setTextViewText(R.id.textViewWidgetEpisode, item.episodeDescription)
 
         // Set relative release time.
         val releaseTime = when {
             actualRelease == null -> ""
-            DisplaySettings.isDisplayExactDate(context) -> {
+            isDisplayExactDate -> {
                 // "Fri Oct 31"
                 val day = TimeTools.formatToLocalDay(actualRelease)
                 val date = TimeTools.formatToLocalDateShort(context, actualRelease)
@@ -320,13 +317,13 @@ class ListWidgetItems(
         } else {
             ""
         }
-        rv.setTextViewText(R.id.widgetNetwork, TextTools.dotSeparate(network, absoluteTime))
+        rv.setTextViewText(R.id.widgetNetwork, TextTools.dotSeparate(item.network, absoluteTime))
 
         // Set show name.
-        rv.setTextViewText(R.id.textViewWidgetShow, showTitle)
+        rv.setTextViewText(R.id.textViewWidgetShow, item.showTitle)
 
         // Set show poster.
-        maybeSetPoster(rv, posterPath)
+        maybeSetPoster(rv, item.posterPath)
 
         return rv
     }
@@ -362,7 +359,9 @@ class ListWidgetItems(
 
     companion object {
         /**
-         * Different view layout for dark and light theme.
+         * Items of a widget use a single layout (see [getRowLayoutResId]), but it changes if the
+         * theme or font size setting is changed. Allow for two layouts so that while items are
+         * updated, items with the previous and the new layout can be displayed.
          */
         const val VIEW_TYPE_COUNT = 2
     }
