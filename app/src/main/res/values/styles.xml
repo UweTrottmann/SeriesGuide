@@ -334,12 +334,8 @@
     </style>
 
     <style name="Widget.SeriesGuide.LinearProgressIndicator" parent="Widget.Material3.LinearProgressIndicator">
-        <item name="materialThemeOverlay">@style/ThemeOverlay.SeriesGuide.LinearProgressIndicator</item>
-    </style>
-
-    <style name="ThemeOverlay.SeriesGuide.LinearProgressIndicator" parent="">
-        <!-- Change track color to a matching color. -->
-        <item name="colorSecondaryContainer" tools:ignore="PrivateResource">?attr/colorPrimaryContainer</item>
+        <!-- Change track color from secondary to a neutral color, like the platform Material progress bar. -->
+        <item name="trackColor">@color/sg_progress_track</item>
     </style>
 
     <!-- Dialogs -->
