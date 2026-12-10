@@ -87,11 +87,12 @@
             android:layout_height="wrap_content"
             android:text="@string/hexagon_signout" />
 
+        <!-- Adjust for SyncStatusView 4dp start margin. -->
         <com.battlelancer.seriesguide.ui.widgets.SyncStatusView
             android:id="@+id/syncStatusCloud"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:layout_marginTop="8dp"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"

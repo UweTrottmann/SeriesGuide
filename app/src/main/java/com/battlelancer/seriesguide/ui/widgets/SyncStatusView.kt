@@ -5,6 +5,7 @@ package com.battlelancer.seriesguide.ui.widgets
 
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat
@@ -21,6 +22,8 @@ class SyncStatusView(
 
     init {
         orientation = HORIZONTAL
+        // Vertically align to handle different text sizes or line wrapping.
+        gravity = Gravity.CENTER_VERTICAL
 
         binding = ViewSyncStatusBinding.inflate(LayoutInflater.from(context), this)
     }
