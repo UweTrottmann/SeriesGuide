@@ -49,19 +49,21 @@
         app:layout_constraintTop_toTopOf="parent"
         tools:text="@string/season_number" />
 
-    <ProgressBar
+    <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progressBarSeason"
-        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
         app:layout_constraintEnd_toStartOf="@id/imageViewSeasonMoreOptions"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/textViewSeasonTitle" />
+        app:layout_constraintTop_toBottomOf="@id/textViewSeasonTitle"
+        tools:progress="30" />
 
     <TextView
         android:id="@+id/textViewSeasonWatchCount"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:layout_marginBottom="@dimen/large_padding"
         android:textAppearance="@style/TextAppearance.SeriesGuide.Caption.Narrow"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -75,7 +77,7 @@
         android:layout_width="16dp"
         android:layout_height="16dp"
         android:layout_marginStart="@dimen/inline_padding"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="6dp"
         android:layout_marginBottom="@dimen/inline_padding"
         android:contentDescription="@null"
         app:layout_constraintEnd_toStartOf="@id/imageViewSeasonSkippedAll"
@@ -88,7 +90,7 @@
         android:layout_width="16dp"
         android:layout_height="16dp"
         android:layout_marginStart="@dimen/inline_padding"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="6dp"
         android:contentDescription="@null"
         app:layout_constraintEnd_toStartOf="@id/imageViewSeasonCollected"
         app:layout_constraintStart_toEndOf="@id/imageViewSeasonSkipped"
@@ -100,7 +102,7 @@
         android:layout_width="16dp"
         android:layout_height="16dp"
         android:layout_marginStart="@dimen/inline_padding"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="6dp"
         android:contentDescription="@null"
         app:layout_constraintEnd_toStartOf="@id/imageViewSeasonCollectedAll"
         app:layout_constraintStart_toEndOf="@id/imageViewSeasonSkippedAll"
@@ -112,7 +114,7 @@
         android:layout_width="16dp"
         android:layout_height="16dp"
         android:layout_marginStart="@dimen/inline_padding"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="6dp"
         android:contentDescription="@null"
         app:layout_constraintEnd_toStartOf="@id/imageViewSeasonMoreOptions"
         app:layout_constraintStart_toEndOf="@id/imageViewSeasonCollected"
