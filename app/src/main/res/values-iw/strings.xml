@@ -68,16 +68,16 @@
     <string name="addtocalendar">צור אירוע בלוח השנה</string>
     <string name="addtocalendar_failed">אין אפשרות ליצור אירוע בלוח השנה</string>
     <!-- Reviews -->
-    <string name="reviews_title">Reviews</string>
-    <string name="reviews_label_provided_by">Reviews from Trakt</string>
-    <string name="reviews_hint_empty">Be the first to write a review!</string>
-    <string name="reviews_hint_write_review">Write a review (English, 5+ words)</string>
-    <string name="reviews_error_violates_rules">Your review does not follow the rules!</string>
+    <string name="reviews_title">ביקורות</string>
+    <string name="reviews_label_provided_by">ביקורות מ Trakt</string>
+    <string name="reviews_hint_empty">תהיה הראשון לכתוב ביקורת!</string>
+    <string name="reviews_hint_write_review">כתוב ביקורת (באנגלית, 5+ מילים)</string>
+    <string name="reviews_error_violates_rules">הביקורת שלך לא עומדת בתקנון!</string>
     <string name="action_post">פרסם</string>
     <string name="action_edit_comment">עריכה</string>
     <string name="action_delete_comment">מחיקה</string>
-    <string name="reviews_title_confirm_delete">Delete this review?</string>
-    <string name="reviews_error_delete">Review not deleted, it is too old or has replies</string>
+    <string name="reviews_title_confirm_delete">למחוק ביקורת זו?</string>
+    <string name="reviews_error_delete">הביקורת לא נמחקה, היא ישנה מדי או שיש לה תגובות</string>
     <string name="isspoiler">אזהרת ספוילר!</string>
     <plurals name="replies_plural">
         <item quantity="one">תגובה אחת</item>
