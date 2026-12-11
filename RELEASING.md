@@ -4,10 +4,10 @@
 
   ```bash
   # If it does not exist, create a release branch
-  git checkout -b releases/2026.5
+  git checkout -b releases/2026.6
   
   # If it exists, merge latest changes
-  git checkout releases/2026.5
+  git checkout releases/2026.6
   git merge dev
   ```
 
@@ -22,8 +22,8 @@
 - Commit with the suggested message and push
 
   ```bash
-  git commit --all --message "Prepare version 2026.5.0 (23260101)"
-  git push --set-upstream origin releases/2026.5
+  git commit --all --message "Prepare version <versionname> (<versioncode>)"
+  git push --set-upstream origin releases/2026.6
   ```
 
 - If it does not exist, [create a merge request](https://github.com/UweTrottmann/SeriesGuide/compare/main...) against `main`
@@ -44,16 +44,16 @@
 - Tag release commit
   
   ```bash
-  git tag v2026.5.0
-  git push origin v2026.5.0
+  git tag v2026.6.0
+  git push origin v2026.6.0
   git checkout dev
-  git merge releases/2026.5
+  git merge releases/2026.6
   git push origin dev
   ```
 
 - Download universal APK from Play Store
 - [Create GitHub preview release](https://github.com/UweTrottmann/SeriesGuide/releases/new)
-  - title like `2026.5.0`
+  - title like `2026.6.0`
   - get release notes from [`CHANGELOG.md`](/CHANGELOG.md)
   - attach APK
 - Promote to beta channel
@@ -65,7 +65,7 @@
 - `bundleAmazonRelease`
 - Merge release pull request to `main`
 - [Create or update GitHub release](https://github.com/UweTrottmann/SeriesGuide/releases/new)
-  - title like `2026.5.0`
+  - title like `2026.6.0`
   - get release notes from [`CHANGELOG.md`](/CHANGELOG.md)
   - attach APK
 - Promote to production
@@ -75,7 +75,7 @@
 
   ```bash
   git checkout dev
-  git merge --no-ff releases/2026.5
+  git merge --no-ff releases/2026.6
   ```
 - Update [`CHANGELOG.md`](/CHANGELOG.md) to add new `### Next release` heading
 

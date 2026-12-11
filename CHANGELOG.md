@@ -8,7 +8,9 @@
 Releases marked with 🧪 (or previously with the "beta" suffix) were released on
 [the preview program](https://www.seriesgui.de/help/how-to/basics/preview) only.
 
-### Next release
+## Version 2026.6
+
+### 2026.6.0 - 2026-12-11 🧪
 
 * 🔨 Widget: fix incorrect poster displaying after marking an episode watched, increase hard limit to 50 items (affects only non-Samsung devices).
 * 🔧 Billing: when upgrading a subscription, ask for payment right away (and use remaining time to move next billing date into the future).
