@@ -14,6 +14,7 @@ Releases marked with 🧪 (or previously with the "beta" suffix) were released o
 
 * 🔧 Discover: add search link.
 * 🔨 Use system color also replaces the background and selected item color.
+* 🔨 Cloud: don't mark sync successful in some rare error cases which could have let to not all changes getting downloaded.
 
 ### 2026.6.0 - 2026-12-11 🧪
 

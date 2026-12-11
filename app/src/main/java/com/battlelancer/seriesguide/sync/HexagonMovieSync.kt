@@ -86,9 +86,9 @@ internal class HexagonMovieSync(
 
                 val response = request.execute()
                 if (response == null) {
-                    // nothing more to do
-                    Timber.d("download: response was null, done here")
-                    break
+                    // If empty API sends status 200 and empty list, so no body is a failure.
+                    Timber.e("download: response was null")
+                    return false
                 }
 
                 movies = response.movies
