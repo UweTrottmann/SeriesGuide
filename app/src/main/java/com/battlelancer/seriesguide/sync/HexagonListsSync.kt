@@ -44,7 +44,7 @@ class HexagonListsSync(
         }
 
         // Store new last sync time before downloading to not miss any changes for the next sync
-        val newLastSyncTime = System.currentTimeMillis()
+        val newLastSyncTime = System.currentTimeMillis() - HexagonSync.SYNC_TIME_MARGIN_MS
 
         val localListIds = ListsTools.getListIds(context)
         if (localListIds == null) {

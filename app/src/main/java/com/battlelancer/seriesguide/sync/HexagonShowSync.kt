@@ -73,7 +73,10 @@ class HexagonShowSync @Inject constructor(
         // Apply all updates
         SgRoomDatabase.getInstance(context).sgShow2Helper().updateForCloudUpdate(updates)
         if (hasMergedShows) {
-            HexagonSettings.setLastShowsSyncTime(context, currentTime)
+            HexagonSettings.setLastShowsSyncTime(
+                context,
+                currentTime - HexagonSync.SYNC_TIME_MARGIN_MS
+            )
         }
         return true
     }

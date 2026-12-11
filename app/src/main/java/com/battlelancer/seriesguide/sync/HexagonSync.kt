@@ -4,6 +4,7 @@
 package com.battlelancer.seriesguide.sync
 
 import android.content.Context
+import android.text.format.DateUtils
 import com.battlelancer.seriesguide.SgApp
 import com.battlelancer.seriesguide.backend.HexagonTools
 import com.battlelancer.seriesguide.backend.settings.HexagonSettings
@@ -243,5 +244,23 @@ class HexagonSync(
         }
 
         return true
+    }
+
+    companion object {
+        /**
+         * Downloads of changed episodes, shows, movies and lists store the time a download started
+         * minus this margin as the last sync time, so the next download gets changes made around
+         * that time again. Otherwise, changes can be missed:
+         *
+         * - The last sync time is taken from the device clock, but the server compares it to
+         *   change times taken from its own clock, which may be behind.
+         * - The server takes the change time before the change is saved, so a download running at
+         *   the same time might not see the change, yet.
+         * - A change made while pages are downloaded moves the item to a page that was already
+         *   downloaded (episodes are sorted by change time).
+         *
+         * Applying a change again only sets the same values again.
+         */
+        const val SYNC_TIME_MARGIN_MS: Long = DateUtils.HOUR_IN_MILLIS
     }
 }

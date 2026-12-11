@@ -115,7 +115,10 @@ class HexagonEpisodeSync(
             )
         }
 
-        HexagonSettings.setLastEpisodesSyncTime(context, currentTime)
+        HexagonSettings.setLastEpisodesSyncTime(
+            context,
+            currentTime - HexagonSync.SYNC_TIME_MARGIN_MS
+        )
 
         return true
     }
