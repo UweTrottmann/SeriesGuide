@@ -107,9 +107,13 @@ public class Shows extends com.google.api.client.googleapis.services.json.Abstra
 
   /**
    * Create a request for the method "get".
-   *
+   * <p>
    * This request holds the parameters needed by the shows server.  After setting any optional
    * parameters, call the {@link Get#execute()} method to invoke the remote operation.
+   * <p>
+   * The server always responds with a list wrapper, even if there are no results (its list is then
+   * null or empty). So if {@link Get#execute()} returns null, treat it as a failure. Errors are
+   * thrown as {@link java.io.IOException}.
    *
    * @return the request
    */
@@ -235,9 +239,12 @@ public class Shows extends com.google.api.client.googleapis.services.json.Abstra
 
   /**
    * Create a request for the method "getSgShow".
-   *
+   * <p>
    * This request holds the parameters needed by the shows server.  After setting any optional
    * parameters, call the {@link GetSgShow#execute()} method to invoke the remote operation.
+   * <p>
+   * If the show does not exist, {@link GetSgShow#execute()} returns null. Errors are thrown as
+   * {@link java.io.IOException}.
    *
    * @return the request
    */
@@ -334,9 +341,13 @@ public class Shows extends com.google.api.client.googleapis.services.json.Abstra
 
   /**
    * Create a request for the method "getSgShows".
-   *
+   * <p>
    * This request holds the parameters needed by the shows server.  After setting any optional
    * parameters, call the {@link GetSgShows#execute()} method to invoke the remote operation.
+   * <p>
+   * The server always responds with a list wrapper, even if there are no results (its list is then
+   * null or empty). So if {@link GetSgShows#execute()} returns null, treat it as a failure. Errors
+   * are thrown as {@link java.io.IOException}.
    *
    * @return the request
    */
@@ -463,9 +474,12 @@ public class Shows extends com.google.api.client.googleapis.services.json.Abstra
 
   /**
    * Create a request for the method "getShow".
-   *
+   * <p>
    * This request holds the parameters needed by the shows server.  After setting any optional
    * parameters, call the {@link GetShow#execute()} method to invoke the remote operation.
+   * <p>
+   * If the show does not exist, {@link GetShow#execute()} returns null. Errors are thrown as
+   * {@link java.io.IOException}.
    *
    * @return the request
    */

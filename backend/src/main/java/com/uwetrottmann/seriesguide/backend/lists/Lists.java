@@ -107,9 +107,13 @@ public class Lists extends com.google.api.client.googleapis.services.json.Abstra
 
   /**
    * Create a request for the method "get".
-   *
+   * <p>
    * This request holds the parameters needed by the lists server.  After setting any optional
    * parameters, call the {@link Get#execute()} method to invoke the remote operation.
+   * <p>
+   * The server always responds with a list wrapper, even if there are no results (its list is then
+   * null or empty). So if {@link Get#execute()} returns null, treat it as a failure. Errors are
+   * thrown as {@link java.io.IOException}.
    *
    * @return the request
    */
@@ -235,9 +239,13 @@ public class Lists extends com.google.api.client.googleapis.services.json.Abstra
 
   /**
    * Create a request for the method "getIds".
-   *
+   * <p>
    * This request holds the parameters needed by the lists server.  After setting any optional
    * parameters, call the {@link GetIds#execute()} method to invoke the remote operation.
+   * <p>
+   * The server always responds with a list wrapper, even if there are no results (its list is then
+   * null or empty). So if {@link GetIds#execute()} returns null, treat it as a failure. Errors are
+   * thrown as {@link java.io.IOException}.
    *
    * @return the request
    */
