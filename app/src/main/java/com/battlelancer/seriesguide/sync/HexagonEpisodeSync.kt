@@ -154,6 +154,50 @@ class HexagonEpisodeSync(
         return result.success
     }
 
+    /**
+     * Season and episode number used to match Cloud episodes to local episodes.
+     */
+    data class EpisodeNumber(val season: Int, val episode: Int)
+
+    /**
+     * Downloads watched, skipped or collected state of the given [episodes] of this show from
+     * Cloud and applies it to the database.
+     *
+     * Use for episodes just added to the database by a show update: changes downloaded by
+     * [downloadChangedFlags] can not be applied to episodes that did not exist in the database
+     * at that time.
+     *
+     * Only uses data stored by [showTmdbId], legacy data by TVDB ID is ignored.
+     *
+     * @return Whether the download was successful and all changes were applied to the database.
+     */
+    fun downloadFlagsOfNewEpisodes(
+        showId: Long,
+        showTmdbId: Int,
+        episodes: Set<EpisodeNumber>
+    ): Boolean {
+        if (episodes.isEmpty()) return true
+        Timber.d(
+            "downloadFlagsOfNewEpisodes: %d episodes of show %s (TMDB ID %s)",
+            episodes.size,
+            showId,
+            showTmdbId
+        )
+
+        val result = downloadFlagsByTmdbId(showId, showTmdbId) { cloudEpisode ->
+            val season: Int? = cloudEpisode.seasonNumber
+            val episode: Int? = cloudEpisode.episodeNumber
+            season != null && episode != null
+                    && episodes.contains(EpisodeNumber(season, episode))
+        }
+
+        result.lastWatchedMs?.let {
+            dbShowHelper.updateLastWatchedMsIfLater(showId, it)
+        }
+
+        return result.success
+    }
+
     data class DownloadFlagsResult(
         val success: Boolean,
         val noData: Boolean,
@@ -168,7 +212,14 @@ class HexagonEpisodeSync(
         }
     }
 
-    private fun downloadFlagsByTmdbId(showId: Long, showTmdbId: Int): DownloadFlagsResult {
+    /**
+     * If a [filter] is given, only applies episodes for which it returns true.
+     */
+    private fun downloadFlagsByTmdbId(
+        showId: Long,
+        showTmdbId: Int,
+        filter: ((SgCloudEpisode) -> Boolean)? = null
+    ): DownloadFlagsResult {
         var episodes: List<SgCloudEpisode>?
         var onFirstPage = true
         var hasMoreEpisodes = true
@@ -227,10 +278,13 @@ class HexagonEpisodeSync(
             }
             onFirstPage = false
 
-            // Record last watched time by taking latest updatedAt of all watched/skipped episodes
-            lastWatchedMs = getLatestUpdatedAt(lastWatchedMs, episodes)
+            val episodesToApply = if (filter != null) episodes.filter(filter) else episodes
+            if (episodesToApply.isNotEmpty()) {
+                // Record last watched time by taking latest updatedAt of all watched/skipped episodes
+                lastWatchedMs = getLatestUpdatedAt(lastWatchedMs, episodesToApply)
 
-            buildAndApplyEpisodeValuesFromCloud(showId, episodes)
+                buildAndApplyEpisodeValuesFromCloud(showId, episodesToApply)
+            }
         }
 
         return DownloadFlagsResult(success = true, noData = false, lastWatchedMs = lastWatchedMs)

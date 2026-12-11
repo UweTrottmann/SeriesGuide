@@ -344,6 +344,7 @@ class AddUpdateShowTools(
         // Insert, update and remove episodes of inserted or updated seasons.
         val database = SgRoomDatabase.getInstance(context)
         val episodeHelper = database.sgEpisode2Helper()
+        val insertedEpisodes = mutableSetOf<HexagonEpisodeSync.EpisodeNumber>()
         seasons.forEach { season ->
             val episodes = episodeHelper.getEpisodeIdsOfSeason(season.id)
 
@@ -374,11 +375,19 @@ class AddUpdateShowTools(
                 language,
                 episodesByTmdbId,
                 episodesWithoutTmdbIdByNumber
-            ).getOrElse { return it.toUpdateResult() }
+            ).getOrElse {
+                // Episodes of previous seasons might have been inserted already.
+                restoreCloudStateOfInsertedEpisodes(showId, showTmdbId, insertedEpisodes)
+                return it.toUpdateResult()
+            }
             episodeHelper.insertEpisodes(episodeDetails.toInsert)
             episodeHelper.updateEpisodes(episodeDetails.toUpdate)
             episodeHelper.deleteEpisodes(episodeDetails.toRemove)
+            episodeDetails.toInsert.mapTo(insertedEpisodes) {
+                HexagonEpisodeSync.EpisodeNumber(season = it.season, episode = it.number)
+            }
         }
+        restoreCloudStateOfInsertedEpisodes(showId, showTmdbId, insertedEpisodes)
 
         // Temporarily disabled to make migration easier for users.
         // - Remakes: newer seasons might be in a separate show.
@@ -396,6 +405,36 @@ class AddUpdateShowTools(
             UpdateResult.Success
         } else {
             UpdateResult.DatabaseError
+        }
+    }
+
+    /**
+     * If Cloud is enabled, restores watched, skipped and collected state of [insertedEpisodes]
+     * from Cloud. Changes downloaded by a previous Cloud sync could not be applied to them as these
+     * episodes did not exist in the database, yet.
+     *
+     * If that fails, flags the show as needing an episode merge, which downloads (and uploads) the
+     * state of all episodes of the show with the next Cloud sync. Retrying with the next update is
+     * not possible as it will not insert these episodes again.
+     */
+    private fun restoreCloudStateOfInsertedEpisodes(
+        showId: Long,
+        showTmdbId: Int,
+        insertedEpisodes: Set<HexagonEpisodeSync.EpisodeNumber>
+    ) {
+        if (insertedEpisodes.isEmpty() || !HexagonSettings.isEnabled(context)) return
+
+        val database = SgRoomDatabase.getInstance(context)
+        val hexagonEpisodeSync = HexagonEpisodeSync(
+            context,
+            hexagonTools.get(),
+            database.sgEpisode2Helper(),
+            database.sgShow2Helper()
+        )
+        val success = hexagonEpisodeSync
+            .downloadFlagsOfNewEpisodes(showId, showTmdbId, insertedEpisodes)
+        if (!success) {
+            database.sgShow2Helper().setHexagonMergeNotCompleted(showId)
         }
     }
 
