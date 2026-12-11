@@ -21,10 +21,11 @@
             android:animateLayoutChanges="true"
             android:paddingBottom="@dimen/large_padding">
 
-            <ProgressBar
+            <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/progressBarAdd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:indeterminate="true"
                 android:layout_centerInParent="true" />
 
             <!-- match parent width so selectable background looks nicer -->

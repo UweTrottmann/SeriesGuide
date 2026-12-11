@@ -3,25 +3,36 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Null content description as the status text carries the meaning. -->
+    <!--
+    Make both image and progress indicator 32dp to prevent the text from moving when switching
+    between them (LinearLayout parent vertically aligns children, indicator has 4dp insets).
+     -->
+
+    <!--
+    Null content description as the status text carries the meaning.
+    24dp height + 2x 4dp margin = 32dp size.
+    -->
     <ImageView
         android:id="@+id/imageViewSyncStatus"
         android:layout_width="24dp"
         android:layout_height="24dp"
+        android:layout_margin="4dp"
         android:contentDescription="@null"
         app:srcCompat="@drawable/ic_cancel_red_24dp" />
 
-    <ProgressBar
+    <!-- 24dp indicator + 2x 4dp inset = 32dp size. -->
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progressBarSyncStatus"
-        android:layout_width="24dp"
-        android:layout_height="24dp" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        app:indicatorSize="24dp" />
 
     <TextView
         android:id="@+id/textViewSyncStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="8dp"
-        android:layout_marginTop="2dp"
+        android:layout_marginStart="4dp"
         android:textAppearance="@style/TextAppearance.SeriesGuide.Body2"
         tools:text="Sync &amp; Update - Cloud - Shows" />
 

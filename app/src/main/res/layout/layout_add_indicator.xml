@@ -21,11 +21,16 @@
         android:scaleType="centerInside"
         app:srcCompat="@drawable/ic_watched_24dp" />
 
-    <!-- Content description is set in code -->
-    <ProgressBar
+    <!--
+    Content description is set in code.
+    24dp indicator + 2x 4dp inset = 32dp size.
+    -->
+    <com.google.android.material.progressindicator.CircularProgressIndicator
         android:id="@+id/progressBarAddIndicator"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="@dimen/default_padding" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        app:indicatorSize="24dp" />
 
 </merge>

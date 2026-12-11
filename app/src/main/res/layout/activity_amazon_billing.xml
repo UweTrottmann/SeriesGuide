@@ -60,10 +60,11 @@
                 android:enabled="false"
                 android:text="@string/billing_action_subscribe" />
 
-            <ProgressBar
+            <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/progressBarAmazonBilling"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:indeterminate="true"
                 android:layout_alignTop="@+id/buttonAmazonBillingSubscribe"
                 android:layout_alignBottom="@+id/buttonAmazonBillingSubscribe"
                 android:layout_centerHorizontal="true" />

@@ -18,10 +18,11 @@
             android:textAppearance="@style/TextAppearance.SeriesGuide.Subtitle1"
             tools:text="@string/confirm_delete" />
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progressBarRemove"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:indeterminate="true"
             android:layout_centerInParent="true" />
 
     </RelativeLayout>

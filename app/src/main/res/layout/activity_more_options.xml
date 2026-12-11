@@ -36,11 +36,12 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
+                <!-- Adjust for SyncStatusView 4dp start margin. -->
                 <com.battlelancer.seriesguide.ui.widgets.SyncStatusView
                     android:id="@+id/syncStatus"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/large_padding"
+                    android:layout_marginStart="12dp"
                     android:layout_marginTop="@dimen/default_padding"
                     android:layout_marginEnd="@dimen/large_padding"
                     app:layout_constraintLeft_toLeftOf="parent"
