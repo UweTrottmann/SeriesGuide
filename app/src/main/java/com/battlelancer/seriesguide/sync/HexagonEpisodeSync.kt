@@ -55,8 +55,9 @@ class HexagonEpisodeSync(
 
                 val response = request.execute()
                 if (response == null) {
-                    Timber.d("downloadChangedFlags: response was null, nothing more to do")
-                    break
+                    // If empty API sends status 200 and empty list, so no body is a failure.
+                    Timber.e("downloadChangedFlags: response was null")
+                    return false
                 }
 
                 episodes = response.episodes
