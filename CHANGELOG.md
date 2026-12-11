@@ -12,7 +12,7 @@ Releases marked with 🧪 (or previously with the "beta" suffix) were released o
 
 ### 2026.6.0 - 2026-12-11 🧪
 
-* 🔨 Widget: fix incorrect poster displaying after marking an episode watched, increase hard limit to 50 items (affects only non-Samsung devices).
+* 🔨 Widget: fix incorrect poster displaying after marking an episode watched, increase item limit to 50 (affects only non-Samsung devices running Android 16 or newer).
 * 🔧 Billing: when upgrading a subscription, ask for payment right away (and use remaining time to move next billing date into the future).
 * 🔧 Turn on app code optimization to meet future requirements of Play store. Despite testing, this may still unexpectedly break features or lead to crashes. Please send in your debug log in that case.
 * 🔧 Appearance: use modern progress indicators.
