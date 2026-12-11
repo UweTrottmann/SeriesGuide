@@ -333,6 +333,11 @@
         <item name="colorSecondaryContainer" tools:ignore="PrivateResource">?attr/colorPrimaryContainer</item>
     </style>
 
+    <style name="Widget.SeriesGuide.LinearProgressIndicator" parent="Widget.Material3.LinearProgressIndicator">
+        <!-- Change track color from secondary to a neutral color, like the platform Material progress bar. -->
+        <item name="trackColor">@color/sg_progress_track</item>
+    </style>
+
     <!-- Dialogs -->
     <style name="Animation.CheckinDialog" parent="android:Animation.Dialog">
         <item name="android:windowExitAnimation">@anim/checkin_dialog_exit</item>

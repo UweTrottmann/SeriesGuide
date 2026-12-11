@@ -19,7 +19,7 @@
     <string name="season_number">Sezon %d</string>
     <string name="specialseason">Özel Bölümler</string>
     <string name="ratings">Puanlar</string>
-    <string name="more_information">More information</string>
+    <string name="more_information">Daha fazla bilgi</string>
     <!-- Descriptions -->
     <string name="navigate_up">Geri git</string>
     <string name="description_overview">Genel Bakış</string>
@@ -39,8 +39,8 @@
     <string name="action_select_region">Bölge seçin</string>
     <string name="action_reset">Sıfırla</string>
     <string name="action_save">Kaydet</string>
-    <string name="action_turn_on">Turn on</string>
-    <string name="action_check" comment="Action when an error is displayed the user should check upon.">Check</string>
+    <string name="action_turn_on">Etkinleştir</string>
+    <string name="action_check" comment="Action when an error is displayed the user should check upon.">Kontrol et</string>
     <string name="refresh">Yenile</string>
     <!-- Search -->
     <string name="clear_search_history">Arama geçmişini temizle</string>
@@ -54,12 +54,12 @@
     <string name="offline">Ağa bağlanın ve yeniden deneyin.</string>
     <string name="app_not_available">İşlemi yapacak uygulama bulunamadı.</string>
     <string name="database_error">Veri değiştirilemedi.</string>
-    <string name="reinstall_info">Ayarlardan yedeklemeyi deneyin. Uygulamayı yediden yükleyip, veri tabanınızı geri yükleyin.</string>
+    <string name="reinstall_info">Verilerinizi dışa aktarmayı, yeniden yüklemeyi ve geri yüklemeyi deneyin</string>
     <string name="api_error_generic">%s ile iletişim kurulamadı. Daha sonra tekrar deneyin.</string>
     <string name="api_failed">%s başarısız oldu</string>
     <string name="copy_to_clipboard">Panoya kopyalandı</string>
     <string name="not_migrated">Bu dizi TMDB datasına geçirilmedi. Trakt ve Bulut senkronu dahil bazı işlevler çalışmayabilir. Bu dizinin yerine ya başka dizi koyun yada kaldırın. Detaylar için dokunun.</string>
-    <string name="status_turned_on">Turned on</string>
+    <string name="status_turned_on">Etkinleştirildi</string>
     <!-- Sharing -->
     <string name="share">Paylaş</string>
     <string name="share_show">Diziyi paylaş</string>
@@ -68,24 +68,24 @@
     <string name="addtocalendar">Takvime ekle</string>
     <string name="addtocalendar_failed">Takvim etkinliği oluşturulamıyor.</string>
     <!-- Reviews -->
-    <string name="reviews_title">Reviews</string>
-    <string name="reviews_label_provided_by">Reviews from Trakt</string>
-    <string name="reviews_hint_empty">Be the first to write a review!</string>
-    <string name="reviews_hint_write_review">Write a review (English, 5+ words)</string>
-    <string name="reviews_error_violates_rules">Your review does not follow the rules!</string>
+    <string name="reviews_title">Yorumlar</string>
+    <string name="reviews_label_provided_by">Trakt Yorumları</string>
+    <string name="reviews_hint_empty">İlk yorumu siz yazın!</string>
+    <string name="reviews_hint_write_review">Bir yorum yazın (İngilizce, 5+ kelime)</string>
+    <string name="reviews_error_violates_rules">Yorumunuz kurallara uymuyor!</string>
     <string name="action_post">Gönder</string>
     <string name="action_edit_comment">Düzenle</string>
     <string name="action_delete_comment">Sil</string>
-    <string name="reviews_title_confirm_delete">Delete this review?</string>
-    <string name="reviews_error_delete">Review not deleted, it is too old or has replies</string>
+    <string name="reviews_title_confirm_delete">Bu yorumu sil?</string>
+    <string name="reviews_error_delete">Yorum silinmedi; çok eski veya yanıtları var</string>
     <string name="isspoiler">Spoiler Uyarısı!</string>
     <plurals name="replies_plural">
         <item quantity="one">%d yorum</item>
         <item quantity="other">%d yorum</item>
     </plurals>
     <plurals name="reactions_plural">
-        <item quantity="one">%d reaction</item>
-        <item quantity="other">%d reactions</item>
+        <item quantity="one">%d tepki</item>
+        <item quantity="other">%d tepki</item>
     </plurals>
     <!-- Metadata -->
     <string name="episode_number_disk">DVD</string>
@@ -105,7 +105,7 @@
     <string name="show_status_in_production">Yapım Aşamasında</string>
     <string name="show_status_pilot">Pilot Bölüm</string>
     <string name="show_status_canceled">İptal Edildi</string>
-    <string name="no_translation">No details in %1$s available, consider adding them at %2$s. Or try to change the language.</string>
+    <string name="no_translation">%1$s dilinde ayrıntı bulunmuyor; %2$s üzerinden ekleyebilir veya dili değiştirmeyi deneyebilirsiniz.</string>
     <string name="no_spoilers">Bazı detaylar spoiler önlemek için gizli kalır. Bunu kapatmak için ayarlara gidiniz.</string>
     <string name="format_source">Kaynak: %s</string>
     <string name="last_updated">Son Güncelleme</string>
@@ -137,7 +137,7 @@
     <string name="state_on_watchlist">İzlenecekler listesinde</string>
     <string name="state_favorite">Favori</string>
     <!-- Shows -->
-    <string name="title_shows_added">Eklendi</string>
+    <string name="title_shows_added">Eklenenler</string>
     <string name="confirm_delete">%s öğesini silmek istediğinize emin misiniz?</string>
     <string name="delete_error">Dizi kaldırılamadı. Sonra tekrar deneyin.</string>
     <string name="delete_show">Kaldır</string>
@@ -185,7 +185,7 @@
     <string name="now_empty">Buralar boş. Biraz dizi izle!</string>
     <string name="now_movies_empty">Buralar boş. Biraz film izle!</string>
     <!-- Calendar -->
-    <string name="upcoming">Yaklaşan</string>
+    <string name="upcoming">Yakında</string>
     <string name="recent">En Yeni</string>
     <string name="released_today">Bugün yayınlanan</string>
     <string name="noupcoming">Yaklaşan bölüm yok</string>
@@ -194,7 +194,7 @@
     <string name="only_favorites">Sadece favori diziler</string>
     <string name="calendar_only_collected">Sadece koleksiyonlanmış bölümler</string>
     <string name="calendar_only_premieres">Sadece ön gösterimler</string>
-    <string name="pref_infinite_scrolling">Unlimited days</string>
+    <string name="pref_infinite_scrolling">Sınırsız gün</string>
     <!-- Updating -->
     <string name="update_scheduled">Güncelleniyor&#8230;</string>
     <string name="update_no_connection">Güncelleme amacıyla internete bağlayın.</string>
@@ -240,8 +240,8 @@
     <string name="watched_shows">İzlenmiş</string>
     <!-- Keep shows_collection for potential later use. -->
     <string name="shows_collection" tools:ignore="UnusedResources">Koleksiyon</string>
-    <string name="title_library">Library</string>
-    <string name="watchlist">İzlenecekler listesi</string>
+    <string name="title_library">Kütüphane</string>
+    <string name="watchlist">İzlenecekler</string>
     <!-- Similar shows -->
     <string name="action_similar">Benzerleri</string>
     <string name="title_similar_shows">Benzer diziler</string>
@@ -265,18 +265,18 @@
     <string name="ack_list_item_manage">Listeler güncellendi</string>
     <string name="list_item_remove">Listeden kaldır</string>
     <string name="ack_list_item_removed">Listeden kaldırıldı</string>
-    <string name="list_empty">You can add shows or movies to this list</string>
+    <string name="list_empty">Bu listeye dizi veya film ekleyebilirsiniz.</string>
     <string name="action_lists_reorder">Listeleri tekrar sırala</string>
     <string name="ack_lists_reordered">Listeler yeniden sıralandı</string>
     <string name="error_name_already_exists">Bu ada sahip bir liste zaten var</string>
-    <string name="action_lists_sort_latest_release_date">Latest release date</string>
-    <string name="action_lists_sort_oldest_release_date">Oldest release date</string>
+    <string name="action_lists_sort_latest_release_date">Son yayın tarihine göre</string>
+    <string name="action_lists_sort_oldest_release_date">İlk yayın tarihine göre</string>
     <!-- Movies -->
     <string name="title_digital_releases">Dijital Yayınlanan</string>
     <string name="title_disc_releases">Disk\'i Yayınlanan</string>
     <string name="movies_in_theatres">Vizyonda</string>
     <string name="movies_collection">Koleksiyon</string>
-    <string name="movies_watchlist">İzlenecekler listesi</string>
+    <string name="movies_watchlist">İzlenecekler</string>
     <string name="movies_watched">İzlenmiş</string>
     <string name="watchlist_add">İzlenecekler listesine ekle</string>
     <string name="watchlist_remove">İzlenecekler listesinden kaldır</string>
@@ -292,7 +292,7 @@
     <string name="action_movies_sort_release">Yayın tarihi</string>
     <string name="title_similar_movies">Benzer filmler</string>
     <string name="title_release_dates">Yayın tarihleri</string>
-    <string name="error_movie_not_found">Movie removed from TMDB. Remove it from lists, set it not watched. Using Trakt? On their website, search for its TMDB ID and remove it from history and lists.</string>
+    <string name="error_movie_not_found">Film, TMDB\'den kaldırılmış. Listelerinizden kaldırın ve \"izlenmedi\" olarak işaretleyin. Trakt mı kullanıyorsunuz? Trakt web sitesinde filmin TMDB kimliğini (ID) aratın ve onu geçmişten ve listelerden kaldırın.</string>
     <!-- Statistics -->
     <string name="statistics_failed">İstatistik hesaplanamadı.</string>
     <string name="shows_finished">%s izlendi</string>
@@ -319,22 +319,22 @@
     <string name="feature_not_supported">Desteklenmiyor</string>
     <string name="feature_disabled">Devre dışı</string>
     <string name="feature_history">Kişisel ve arkadaş geçmişi</string>
-    <string name="feature_comments">Write reviews</string>
+    <string name="feature_comments">Yorum yazın</string>
     <string name="feature_sync">Senkronizasyon</string>
     <!-- Hexagon -->
-    <string name="hexagon_description">SeriesGuide Cloud, dizilerinizi, listelerinizi ve filmlerinizi yedeklemenizi ve senkronize etmenizi sağlar.</string>
-    <string name="hexagon_warning_trakt">While signed in with SeriesGuide Cloud, some Trakt features are disabled and changes are only sent to your Trakt account, not retrieved.</string>
-    <string name="hexagon_signin">Giriş</string>
-    <string name="hexagon_signout">Çıkış</string>
-    <string name="hexagon_setup_incomplete">Series Guide Bulut kurulumu tamamlanmadı.</string>
+    <string name="hexagon_description">SeriesGuide Cloud dizilerinizi, listelerinizi ve filmlerinizi yedekler ve senkronize eder</string>
+    <string name="hexagon_warning_trakt">SeriesGuide Cloud ile oturum açıldığında, bazı Trakt özellikleri devre dışı bırakılır ve yapılan değişiklikler yalnızca Trakt hesabınıza gönderilir; hesaptan herhangi bir veri alınmaz.</string>
+    <string name="hexagon_signin">Oturum Aç</string>
+    <string name="hexagon_signout">Oturumu Kapat</string>
+    <string name="hexagon_setup_incomplete">SeriesGuide Cloud kurulumu tamamlanamadı</string>
     <string name="hexagon_setup_fail_auth">Hesabınızda bir e-posta adresi yok</string>
     <string name="hexagon_remove_account">Hesabı kaldır</string>
     <string name="hexagon_remove_account_success">Hesap silinmiş.</string>
     <string name="hexagon_remove_account_failure">Hesap kaldırılamadı.</string>
-    <string name="hexagon_remove_account_confirmation">Hesabınızı kaldırdığınızda SeriesGuide Cloud üzerindeki bütün film ve dizileriniz silinecektir. Hesabınızı diğer bağlı cihazlardan da kaldırdığınızdan emin olun.</string>
-    <string name="hexagon_api_queued">SeriesGuide bulutuna gönder.</string>
-    <string name="hexagon_signed_out">SeriesGuide Bulut servisinden çıkış yapıldı.</string>
-    <string name="hexagon_signin_choose">SeriesGuide\'ı, Google ile oturum açmayı desteklemeyen diğer cihazlarda kullanıyorsanız, oturum açmak için e-postayı seçin.</string>
+    <string name="hexagon_remove_account_confirmation">Bu işlem; dizilerinizi, listelerinizi ve filmlerinizi SeriesGuide Cloud\'dan silecektir.</string>
+    <string name="hexagon_api_queued">SeriesGuide Cloud\'a gönderiliyor</string>
+    <string name="hexagon_signed_out">SeriesGuide Cloud oturumu kapatıldı</string>
+    <string name="hexagon_signin_choose">Google ile oturum açma özelliğini desteklemeyen başka cihazlarda SeriesGuide kullanıyorsanız, oturum açmak için e-posta yöntemini seçin.</string>
     <!-- trakt -->
     <string name="trakt_submitqueued">Trakt\'a gönderiliyor.</string>
     <string name="checkin_success_trakt">%s Trakt üzerinde \"izliyorum\" yapıldı</string>
@@ -358,8 +358,8 @@
     <string name="disconnect">Bağlantıyı Kes</string>
     <string name="show_library">Trakt\'tan dizileri ekle</string>
     <string name="about_trakt">Trakt, izlediğiniz dizi ve filmlerin kaydını tutmanıza yardımcı olur.</string>
-    <string name="trakt_note_collection">What Trakt calls library is called collection in SeriesGuide.</string>
-    <string name="trakt_note_add_shows">Once connected, add shows from your Trakt account using the Trakt items on the Discover tab.</string>
+    <string name="trakt_note_collection">Trakt\'ta \"kütüphane\" adı verilen kısım, SeriesGuide\'da \"koleksiyon\" olarak geçer.</string>
+    <string name="trakt_note_add_shows">Bağlandıktan sonra, Keşfet sekmesindeki Trakt öğelerini kullanarak Trakt hesabınızdan diziler ekleyin.</string>
     <!-- trakt ratings -->
     <string name="action_rate">Puan ver</string>
     <string name="ack_rated">Puan gönderildi</string>
@@ -389,7 +389,7 @@
     <string name="feedback">E-posta gönder</string>
     <!-- Settings -->
     <string name="action_translate">Bu uygulamayı tercüme et</string>
-    <string name="title_app_language">App language</string>
+    <string name="title_app_language">Uygulama dili</string>
     <string name="prefs_category_advanced">Gelişmiş</string>
     <string name="prefs_category_about">Hakkında</string>
     <string name="pref_onlyfuture">Yayınlanan bölüm yok</string>
@@ -434,7 +434,7 @@
     <string name="sort_order_top_rated_first">En çok oy alan</string>
     <string name="sort_order_latest_first_dvd">Önce en yeni (DVD)</string>
     <string name="sort_order_oldest_first_dvd">Önce en eski (DVD)</string>
-    <string name="sort_order_reactions">Reactions</string>
+    <string name="sort_order_reactions">Tepkiler</string>
     <!-- Upcoming thresholds -->
     <string name="pref_upcominglimit">Yaklaşan aralığı</string>
     <string name="upcoming_upto_now">şimdi</string>
@@ -454,8 +454,8 @@
     <string name="theme_app_dark">Karanlık</string>
     <string name="theme_app_light">Aydınlık</string>
     <!-- Other advanced settings -->
-    <string name="pref_category_diagnostics">Diagnostics</string>
-    <string name="pref_autoupdatesummary">İçeriği otomatik olarak senkronize et ve güncelle</string>
+    <string name="pref_category_diagnostics">Tanılama</string>
+    <string name="pref_autoupdatesummary">İçeriği otomatik senkronize et ve güncelle</string>
     <string name="pref_number">Sayı biçimi</string>
     <string name="pref_offset">El ile saat farkı</string>
     <!-- The offset feature was replaced by per-show release times, but is kept to not break existing users. -->
@@ -463,30 +463,30 @@
     <string name="clear_cache">Resim önbelleğini temizle</string>
     <string name="clear_cache_summary" comment="Description of a link to Android system settings for the app that explains how to clear the cache of the app">Tüm resim önbelleğini cihazınızdan silin</string>
     <!-- Export and Import -->
-    <string name="title_export_import">Export and import</string>
-    <string name="title_export">Export</string>
-    <string name="title_import">Import</string>
-    <string name="action_export">Export to file</string>
+    <string name="title_export_import">Dışa ve İçe Aktar</string>
+    <string name="title_export">Dışa Aktar</string>
+    <string name="title_import">İçe Aktar</string>
+    <string name="action_export">Dosyaya aktar</string>
     <string name="backup_full_dump">Açıklamalar, ayrıntılar ve puanlar dahil</string>
-    <string name="status_successful">Successful</string>
-    <string name="status_failure">Failed</string>
-    <string name="status_failed_file_access">Can not find or access file</string>
+    <string name="status_successful">Başarılı</string>
+    <string name="status_failure">Başarısız oldu</string>
+    <string name="status_failed_file_access">Dosya bulunamadı veya erişilemiyor.</string>
     <string name="import_button">Geri Yükle</string>
-    <string name="action_view_import_documentation">View expected format</string>
+    <string name="action_view_import_documentation">Beklenen biçimi görüntüle</string>
     <string name="import_warning">Mevcut dizileriniz, listeleriniz ve filmleriniz silinerek, yedek ile değiştirilecek</string>
-    <string name="import_cloud_warning">Not recommended when using SeriesGuide Cloud or Trakt</string>
-    <string name="import_cloud_warning_details">Syncing with Cloud or Trakt may overwrite imported data. With SeriesGuide Cloud, you can delete your account before importing data, then re-create it afterwards to only upload the imported data.</string>
+    <string name="import_cloud_warning">SeriesGuide Cloud veya Trakt kullanırken önerilmez.</string>
+    <string name="import_cloud_warning_details">Cloud veya Trakt ile eşitleme yapmak, içe aktarılan verilerin üzerine yazılmasına neden olabilir. SeriesGuide Cloud ile verileri içe aktarmadan önce hesabınızı silebilir, ardından yalnızca içe aktarılan verileri yüklemek için hesabınızı yeniden oluşturabilirsiniz.</string>
     <string name="no_file_selected">Seçilmiş dosya yok</string>
     <string name="action_select_file">Dosya seçin</string>
     <!-- Auto backup -->
     <string name="pref_autobackup">Otomatik Yedekle</string>
     <string name="pref_autobackupsummary">Dizileriniz, listeleriniz ve filmleriniz cihazın depolama alanına haftalık olarak yedeklenir.</string>
-    <string name="autobackup_details">These backups are deleted if the app is uninstalled. You can choose to create copies in another location below that can be restored using the import tool.</string>
+    <string name="autobackup_details">Uygulama kaldırılırsa bu yedekler silinir. İçe aktarma aracını kullanarak geri yükleyebileceğiniz kopyaları aşağıdaki başka bir konumda oluşturabilirsiniz.</string>
     <string name="backup_button">Yedekle</string>
     <string name="last_auto_backup">Son Otomatik Yedek: %s</string>
     <string name="restore_auto_backup">Otomatik Yedeklemeyi Geri Yükle</string>
     <string name="autobackup_failed" comment="Brief error message shown for auto backup">Son otomatik yedekleme başarısız oldu</string>
-    <string name="autobackup_files_missing" comment="Brief error message shown for auto backup">A file to store the copy of an auto-backup is missing</string>
+    <string name="autobackup_files_missing" comment="Brief error message shown for auto backup">Otomatik yedeğin kopyasını saklayacak dosya eksik.</string>
     <string name="autobackup_create_user_copy">Her yedekleme sonrasında kopya oluştur</string>
     <string name="autobackup_restore_available">Geri yükleme için bir yedek mevcut olabilir.</string>
     <!-- Welcome dialog -->
@@ -522,7 +522,7 @@
     <string name="pref_widget_type">Widget tipi</string>
     <string name="pref_large_font">Büyük Yazı Tipi Kullan</string>
     <string name="pref_hide_watch_button">İzlendi düğmesini gizle</string>
-    <string name="description_widget_limited_items">Note that the number of items is always limited to save resources</string>
+    <string name="description_widget_limited_items">Kaynak tasarrufu için öğe sayısı her zaman sınırlandırılır.</string>
     <!-- Widget background options -->
     <string name="widget_background_transparent">Saydam</string>
     <string name="widget_background_25">25%</string>
@@ -539,9 +539,9 @@
     <string name="billing_sub_description">30 gün ücretsiz dene, istediğin zaman iptal et</string>
     <string name="upgrade_description">Her abonelik, tüm özelliklerin kilidini açar ve gelecekteki güncellemeleri destekler. Bu uygulamayı kullanmak için herhangi bir abonelik gerekli değildir.</string>
     <string name="upgrade_success">SeriesGuide\'ı desteklediğiniz için teşekkür ederiz! Tüm özelliklere erişebilirsiniz.</string>
-    <string name="billing_unlock_detected" comment="Detailed message shown if all features are unlocked by the (legacy) in-app purchase or the unlock app.">All Access Pass detected. You may still subscribe to support future updates.</string>
+    <string name="billing_unlock_detected" comment="Detailed message shown if all features are unlocked by the (legacy) in-app purchase or the unlock app.">All Access Pass algılandı. Gelecekteki güncellemeleri desteklemek için yine de abone olabilirsiniz.</string>
     <string name="billing_learn_more">Daha fazla bilgi ve yardım</string>
-    <string name="subscription_expired_details" comment="Brief message shown if there is an issue with the subscription (e.g. it has expired) or the unlock app was uninstalled.">Access to all features expired</string>
+    <string name="subscription_expired_details" comment="Brief message shown if there is an issue with the subscription (e.g. it has expired) or the unlock app was uninstalled.">Tüm özelliklere erişim süresi doldu</string>
     <!-- Amazon In-App Billing -->
     <string name="subscription_not_signed_in" tools:ignore="UnusedResources">Amazon hesabınızda oturum açın!</string>
     <string name="subscription_unavailable" tools:ignore="UnusedResources">Abonelik şu anda kullanılabilir değil.</string>
@@ -569,53 +569,53 @@
     <string name="feedback_action_nothanks">Hayır, teşekkürler</string>
     <!-- Support the dev -->
     <string name="support_the_dev">Geliştiriciyi destekle!</string>
-    <string name="support_the_dev_other_ways">Other ways to support</string>
+    <string name="support_the_dev_other_ways">Destek olmanın diğer yolları</string>
     <!-- Diagnostics -->
-    <string name="title_debug_log">Debug log</string>
-    <string name="status_saving_file_success">File saved</string>
-    <string name="status_saving_file_failed">Failed to save file</string>
+    <string name="title_debug_log">Hata ayıklama günlüğü</string>
+    <string name="status_saving_file_success">Dosya kaydedildi</string>
+    <string name="status_saving_file_failed">Dosya kaydedilemedi</string>
     <!-- Streaming info -->
     <string name="action_stream">Online izle veya satın al</string>
     <string name="action_stream_settings">İzleme veya satın alma ayarları</string>
-    <string name="title_stream_subscription">Subscription</string>
-    <string name="title_stream_free">Free</string>
-    <string name="title_stream_with_ads">With ads</string>
-    <string name="title_stream_buy">Purchase</string>
-    <string name="title_stream_rent">Rental</string>
+    <string name="title_stream_subscription">Abonelik</string>
+    <string name="title_stream_free">Ücretsiz</string>
+    <string name="title_stream_with_ads">Reklamlı</string>
+    <string name="title_stream_buy">Satın al</string>
+    <string name="title_stream_rent">Kirala</string>
     <!-- Cloud Authentication -->
     <!-- Common -->
-    <string name="auth_action_back" comment="Action to go back">Back</string>
-    <string name="auth_message_privacy_policy" comment="Privacy policy message, the placeholder will use the label for privacy_policy">When you use this feature, additional data is processed as described in the <xliff:g comment="Privacy policy label">%1$s</xliff:g>.</string>
-    <string name="auth_message_new_accounts_disabled" comment="Message shown when creating new accounts is not allowed">Creating new accounts is currently not allowed</string>
+    <string name="auth_action_back" comment="Action to go back">Geri</string>
+    <string name="auth_message_privacy_policy" comment="Privacy policy message, the placeholder will use the label for privacy_policy">Bu özelliği kullandığınızda, ek veriler <xliff:g comment="Privacy policy label">%1$s</xliff:g> kapsamında işlenir.</string>
+    <string name="auth_message_new_accounts_disabled" comment="Message shown when creating new accounts is not allowed">Yeni hesap oluşturmaya şu an izin verilmiyor</string>
     <!-- Auth method picker -->
-    <string name="auth_action_sign_in_with_google" comment="Action to sign in with a Google account">Sign in with Google</string>
-    <string name="auth_action_sign_in_with_email" comment="Action to sign in with an email address">Sign in with email</string>
-    <string name="auth_action_continue_with_google" comment="Action to continue signing in with a suggested Google account">Continue with Google</string>
-    <string name="auth_action_continue_with_email" comment="Action to continue signing in with a suggested email address">Continue with email</string>
+    <string name="auth_action_sign_in_with_google" comment="Action to sign in with a Google account">Google ile oturum aç</string>
+    <string name="auth_action_sign_in_with_email" comment="Action to sign in with an email address">E-posta ile oturum aç</string>
+    <string name="auth_action_continue_with_google" comment="Action to continue signing in with a suggested Google account">Google ile devam et</string>
+    <string name="auth_action_continue_with_email" comment="Action to continue signing in with a suggested email address">E-posta ile devam et</string>
     <!-- Email auth -->
-    <string name="auth_hint_name" comment="Hint for name input field">Your name</string>
-    <string name="auth_hint_email" comment="Hint for email input field">Email</string>
-    <string name="auth_hint_password" comment="Hint for password input field">Password</string>
-    <string name="auth_hint_confirm_password" comment="Hint for confirm password input field">Confirm Password</string>
-    <string name="auth_hint_confirm_password_does_not_match" comment="Hint when password entered in confirm password field does not match">Passwords do not match</string>
-    <string name="auth_hint_required" comment="Hint that the value of an input field is required">Required</string>
-    <string name="auth_hint_email_required" comment="Hint that a valid email address is required in an input field">Valid email address required</string>
-    <string name="auth_action_sign_up" comment="Action to create an account">Create an account</string>
-    <string name="auth_error_email_alreay_in_use" comment="Error message when signing up with a used email address">This email address is already in use by an existing account. Sign in with this email address instead.</string>
-    <string name="auth_action_show_password" comment="Action to show the password in a text field">Show password</string>
+    <string name="auth_hint_name" comment="Hint for name input field">Adınız</string>
+    <string name="auth_hint_email" comment="Hint for email input field">E-posta</string>
+    <string name="auth_hint_password" comment="Hint for password input field">Parola</string>
+    <string name="auth_hint_confirm_password" comment="Hint for confirm password input field">Parolayı Doğrulayın</string>
+    <string name="auth_hint_confirm_password_does_not_match" comment="Hint when password entered in confirm password field does not match">Parolalar eşleşmiyor</string>
+    <string name="auth_hint_required" comment="Hint that the value of an input field is required">Zorunlu</string>
+    <string name="auth_hint_email_required" comment="Hint that a valid email address is required in an input field">Geçerli bir e-posta adresi gerekli</string>
+    <string name="auth_action_sign_up" comment="Action to create an account">Bir hesap oluştur</string>
+    <string name="auth_error_email_alreay_in_use" comment="Error message when signing up with a used email address">Bu e-posta adresi zaten mevcut bir hesap tarafından kullanılıyor. Bunun yerine bu e-posta adresiyle oturum açın.</string>
+    <string name="auth_action_show_password" comment="Action to show the password in a text field">Parolayı göster</string>
     <!-- Password validation messages -->
-    <string name="auth_error_weak_password" comment="Error message when password does not meet requirements">Password not strong enough</string>
+    <string name="auth_error_weak_password" comment="Error message when password does not meet requirements">Parola yeterince güçlü değil.</string>
     <plurals name="auth_error_password_too_short" comment="Error message when password is too short">
-        <item quantity="one">Use at least %1$d character</item>
-        <item quantity="other">Use at least %1$d characters</item>
+        <item quantity="one">En az %1$d karakter girin</item>
+        <item quantity="other">En az %1$d karakter girin</item>
     </plurals>
     <!-- Password recovery -->
-    <string name="auth_action_reset_password" comment="Action to reset password">Reset password</string>
-    <string name="auth_title_reset_password_instructions" comment="Title of reset password instructions">Check your email</string>
-    <string name="auth_message_reset_password_instructions" comment="Reset password instructions">If an account for this email address exists, an email with instructions to reset your password was sent to it.</string>
+    <string name="auth_action_reset_password" comment="Action to reset password">Parolayı sıfırla</string>
+    <string name="auth_title_reset_password_instructions" comment="Title of reset password instructions">E-postanızı kontrol edin</string>
+    <string name="auth_message_reset_password_instructions" comment="Reset password instructions">Bu e-posta adresiyle ilişkili bir hesap bulunuyorsa, söz konusu adrese şifrenizi sıfırlamanıza yönelik talimatları içeren bir e-posta gönderilmiştir.</string>
     <!-- Error Recovery Dialog -->
-    <string name="auth_error_account_linking_required" comment="Error message when account exists, but created with different sign-in method">An account was already created for this email address using a different sign-in method. Sign in using the original method to add this one.</string>
-    <string name="auth_error_no_google_account_available" comment="Error message when trying to sign in with Google but no Google accounts are available on the device">No Google account is available on this device. Sign in using email or add a Google account to this device.</string>
-    <string name="auth_error_unknown" comment="General error messages for an unknown failure.">An unknown error occurred</string>
-    <string name="auth_error_invalid_password" comment="Error message for when signing in fails.">This password is incorrect, this account does not support signing in with a password or there is no account with this email address. Maybe reset your password.</string>
+    <string name="auth_error_account_linking_required" comment="Error message when account exists, but created with different sign-in method">Bu e-posta adresi için daha önce farklı bir giriş yöntemi kullanılarak bir hesap oluşturulmuş. Bu yöntemi eklemek için orijinal giriş yöntemini kullanarak oturum açın.</string>
+    <string name="auth_error_no_google_account_available" comment="Error message when trying to sign in with Google but no Google accounts are available on the device">Bu cihazda hiçbir Google hesabı bulunmuyor. E-posta adresinizi kullanarak oturum açın veya bu cihaza bir Google hesabı ekleyin.</string>
+    <string name="auth_error_unknown" comment="General error messages for an unknown failure.">Bilinmeyen bir hata oluştu.</string>
+    <string name="auth_error_invalid_password" comment="Error message for when signing in fails.">Bu parola hatalı, bu hesap, parola ile oturum açmayı desteklemiyor veya bu e-posta adresiyle ilişkili bir hesap bulunmuyor. Parolanızı sıfırlamayı deneyebilirsiniz.</string>
 </resources>

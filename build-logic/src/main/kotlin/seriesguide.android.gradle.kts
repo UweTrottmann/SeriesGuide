@@ -6,7 +6,7 @@ import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.dsl.CommonExtension
 
 fun CommonExtension.configureAndroid() {
-    compileSdk = 36 // Android 16 (BAKLAVA)
+    compileSdk = 37 // Android 17 (CINNAMON_BUN)
     defaultConfig.minSdk = 23 // Android 6 (M)
 
     compileOptions.apply {
@@ -21,12 +21,12 @@ fun CommonExtension.configureAndroid() {
 
 extensions.findByType<ApplicationExtension>()?.apply {
     configureAndroid()
-    defaultConfig.targetSdk = 36 // Android 16 (BAKLAVA)
+    defaultConfig.targetSdk = 37 // Android 17 (CINNAMON_BUN)
 }
 
 extensions.findByType<LibraryExtension>()?.apply {
     configureAndroid()
     // Should match with application configuration
-    lint.targetSdk = 35
-    testOptions.targetSdk = 35
+    lint.targetSdk = 37
+    testOptions.targetSdk = 37
 }

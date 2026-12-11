@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: Copyright © 2026 Uwe Trottmann <uwe@uwetrottmann.com> -->
+
+<!-- Like the track of the platform progress_horizontal_material.xml:
+     colorControlNormal at the alpha of white_disabled_material (0x4D = 30 %). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.3" android:color="?attr/colorControlNormal" />
+</selector>

@@ -19,11 +19,16 @@
         android:layout_height="wrap_content"
         app:layout_scrollFlags="scroll|enterAlways|snap">
 
-        <!-- Inline progress bar used as a sync indicator. -->
-        <ProgressBar
+        <!--
+        Inline progress bar used as a sync indicator.
+        24dp indicator + 2x 4dp inset = 32dp size.
+        -->
+        <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/sgProgressBar"
-            android:layout_width="32dp"
-            android:layout_height="32dp" />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:indicatorSize="24dp"
+            android:indeterminate="true" />
 
     </androidx.appcompat.widget.Toolbar>
 

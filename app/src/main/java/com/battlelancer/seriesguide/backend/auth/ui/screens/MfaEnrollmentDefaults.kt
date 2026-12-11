@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -54,6 +55,8 @@ import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.MultiFactorInfo
 import com.google.firebase.auth.TotpMultiFactorInfo
+import java.text.DateFormat
+import java.util.Date
 
 @Composable
 internal fun DefaultMfaEnrollmentContent(
@@ -308,6 +311,11 @@ private fun EnrolledFactorItem(
     enabled: Boolean,
     stringProvider: AuthUIStringProvider
 ) {
+    val locale = LocalLocale.current
+    val enrollmentDateFormat = remember(locale) {
+        DateFormat.getDateInstance(DateFormat.MEDIUM, locale.platformLocale)
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -341,10 +349,9 @@ private fun EnrolledFactorItem(
                 )
                 Text(
                     text = stringProvider.enrolledOnDateLabel(
-                        java.text.SimpleDateFormat(
-                            "MMM dd, yyyy",
-                            java.util.Locale.getDefault()
-                        ).format(java.util.Date(factorInfo.enrollmentTimestamp * 1000))
+                        enrollmentDateFormat.format(
+                            Date(factorInfo.enrollmentTimestamp * 1000)
+                        )
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
