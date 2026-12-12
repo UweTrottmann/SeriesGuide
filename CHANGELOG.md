@@ -13,6 +13,7 @@ Releases marked with 🧪 (or previously with the "beta" suffix) were released o
 ## Version 2026.6
 
 * 🔧 Discover: add search link.
+* 🔨 Use system color also replaces the background and selected item color.
 
 ### 2026.6.0 - 2026-12-11 🧪
 

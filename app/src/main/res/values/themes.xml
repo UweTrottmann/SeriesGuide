@@ -64,7 +64,8 @@
         <item name="colorSurfaceContainerHighest">@color/md_theme_dark_surfaceContainerHighest</item>
 
         <!-- Windows -->
-        <item name="android:windowBackground">@color/sg_color_background</item>
+        <!-- Use attribute so it matches the dynamic colors background, if enabled. -->
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
         <item name="android:windowContentTransitions">true</item>
         <item name="windowActionModeOverlay">true</item>
 
@@ -150,7 +151,8 @@
         <item name="colorSurfaceContainerHighest">@color/md_theme_light_surfaceContainerHighest</item>
 
         <!-- Windows -->
-        <item name="android:windowBackground">@color/sg_color_background</item>
+        <!-- Use attribute so it matches the dynamic colors background, if enabled. -->
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
         <item name="android:windowContentTransitions">true</item>
         <item name="windowActionModeOverlay">true</item>
 

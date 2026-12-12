@@ -35,7 +35,6 @@
     <!-- Dark background is 8% primary on top of #121212 -->
     <color name="sg_color_background_dark">#19161e</color>
     <color name="sg_color_background_light">#ebebeb</color>
-    <color name="sg_color_background">@color/sg_color_background_light</color>
 
     <color name="sg_color_outline_dark">#58535D</color>
     <color name="sg_color_outline_light">#A5A2A8</color>
