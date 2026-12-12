@@ -142,8 +142,12 @@ class MoviesDiscoverFragment : Fragment() {
     private class DiscoverItemClickListener(context: Context) : MovieClickListenerImpl(context),
         MoviesDiscoverAdapter.ItemClickListener {
         override fun onLinkClick(link: MoviesDiscoverLink, anchor: View) {
-            MoviesSearchActivity.intentLink(context, link)
-                .let { context.startActivityWithAnimation(it, anchor) }
+            val intent = if (link == MoviesDiscoverLink.SEARCH) {
+                MoviesSearchActivity.intentSearch(context)
+            } else {
+                MoviesSearchActivity.intentLink(context, link)
+            }
+            context.startActivityWithAnimation(intent, anchor)
         }
     }
 

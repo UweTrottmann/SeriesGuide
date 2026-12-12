@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: Copyright © 2017 Uwe Trottmann <uwe@uwetrottmann.com>
+
 package com.battlelancer.seriesguide.movies
 
 import android.annotation.SuppressLint
@@ -11,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.battlelancer.seriesguide.databinding.ItemDiscoverHeaderBinding
 import com.battlelancer.seriesguide.databinding.ItemDiscoverLinkBinding
 import com.battlelancer.seriesguide.movies.MovieViewHolder.Companion.inflate
+import com.battlelancer.seriesguide.util.ViewTools
 
 /**
  * [RecyclerView.Adapter] that displays a number of [links] and after a header
@@ -26,6 +28,7 @@ class MoviesDiscoverAdapter(
     private val movies: MutableList<UiMovie> = ArrayList()
 
     private val links: List<MoviesDiscoverLink> = listOf(
+        MoviesDiscoverLink.SEARCH,
         MoviesDiscoverLink.POPULAR,
         MoviesDiscoverLink.DIGITAL,
         MoviesDiscoverLink.DISC,
@@ -144,6 +147,12 @@ class MoviesDiscoverAdapter(
         fun bindTo(link: MoviesDiscoverLink) {
             this.link = link
             binding.textViewDiscoverLink.setText(link.titleRes)
+            val iconRes = link.iconRes
+            if (iconRes != null) {
+                ViewTools.setVectorDrawableLeft(binding.textViewDiscoverLink, iconRes)
+            } else {
+                binding.textViewDiscoverLink.setCompoundDrawables(null, null, null, null)
+            }
         }
 
         companion object {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright 2020-2024 Uwe Trottmann
+// SPDX-FileCopyrightText: Copyright © 2020 Uwe Trottmann <uwe@uwetrottmann.com>
 
 package com.battlelancer.seriesguide.movies
 
@@ -208,6 +208,10 @@ class TmdbMoviesDataSource(
                     )
                     .release_date_gte(dateTomorrow)
                     .release_date_lte(dateInOneMonth)
+            }
+
+            MoviesDiscoverLink.SEARCH -> {
+                throw IllegalArgumentException("$link not supported")
             }
         }
         return Pair(action, builder.build())

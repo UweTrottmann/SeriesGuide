@@ -12,6 +12,8 @@ Releases marked with 🧪 (or previously with the "beta" suffix) were released o
 
 ## Version 2026.6
 
+* 🔧 Discover: add search link.
+
 ### 2026.6.0 - 2026-12-11 🧪
 
 * 🔨 Widget: fix incorrect poster displaying after marking an episode watched, increase item limit to 50 (affects only non-Samsung devices running Android 16 or newer).
