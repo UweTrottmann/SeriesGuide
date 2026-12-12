@@ -119,7 +119,7 @@
                     android:layout_height="wrap_content"
                     android:drawablePadding="@dimen/default_padding"
                     android:text="@string/action_similar"
-                    app:icon="@drawable/ic_search_white_24dp"
+                    app:icon="@drawable/ic_search_control_24dp"
                     app:iconGravity="start" />
 
                 <Button

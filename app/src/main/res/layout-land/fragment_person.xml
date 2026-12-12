@@ -113,7 +113,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:text="@string/web_search"
-                app:icon="@drawable/ic_search_white_24dp"
+                app:icon="@drawable/ic_search_control_24dp"
                 app:iconGravity="start" />
 
         </LinearLayout>

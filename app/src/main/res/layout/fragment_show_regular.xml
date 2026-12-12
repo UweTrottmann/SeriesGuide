@@ -215,7 +215,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/action_similar"
-                app:icon="@drawable/ic_search_white_24dp"
+                app:icon="@drawable/ic_search_control_24dp"
                 app:iconGravity="start" />
 
             <Button
@@ -242,7 +242,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/web_search"
-                app:icon="@drawable/ic_search_white_24dp"
+                app:icon="@drawable/ic_search_control_24dp"
                 app:iconGravity="start" />
 
             <Button
@@ -251,7 +251,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/metacritic"
-                app:icon="@drawable/ic_search_white_24dp"
+                app:icon="@drawable/ic_search_control_24dp"
                 app:iconGravity="start" />
 
             <Button

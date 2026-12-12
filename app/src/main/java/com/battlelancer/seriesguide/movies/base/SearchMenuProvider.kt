@@ -19,7 +19,7 @@ class SearchMenuProvider(private val context: Context) : MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menu.add(0, MENU_ITEM_SEARCH_ID, 0, R.string.search).apply {
             setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
-            setIcon(R.drawable.ic_search_white_24dp)
+            setIcon(R.drawable.ic_search_control_24dp)
         }
     }
 

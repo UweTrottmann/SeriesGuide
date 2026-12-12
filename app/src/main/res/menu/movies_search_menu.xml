@@ -6,7 +6,7 @@
     <!-- Keep left-most as it expands to search bar when tapped. -->
     <item
         android:id="@+id/menu_action_movies_search_display_search"
-        android:icon="@drawable/ic_search_white_24dp"
+        android:icon="@drawable/ic_search_control_24dp"
         android:title="@string/search"
         app:showAsAction="ifRoom" />
 
