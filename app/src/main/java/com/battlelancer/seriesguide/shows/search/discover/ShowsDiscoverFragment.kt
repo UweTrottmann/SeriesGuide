@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright 2018-2024 Uwe Trottmann
+// SPDX-FileCopyrightText: Copyright © 2018 Uwe Trottmann <uwe@uwetrottmann.com>
 
 package com.battlelancer.seriesguide.shows.search.discover
 
@@ -125,6 +125,10 @@ class ShowsDiscoverFragment : BaseAddShowsFragment() {
             override fun onLinkClick(anchor: View, link: DiscoverShowsLink) {
                 val intent =
                     when (link) {
+                        DiscoverShowsLink.SEARCH -> {
+                            ShowsDiscoverPagingActivity.intentSearch(requireContext())
+                        }
+
                         DiscoverShowsLink.POPULAR,
                         DiscoverShowsLink.NEW_EPISODES -> {
                             ShowsDiscoverPagingActivity.intentLink(requireContext(), link)

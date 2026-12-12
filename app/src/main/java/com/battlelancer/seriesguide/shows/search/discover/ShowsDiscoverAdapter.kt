@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright 2018-2024 Uwe Trottmann
+// SPDX-FileCopyrightText: Copyright © 2018 Uwe Trottmann <uwe@uwetrottmann.com>
 
 package com.battlelancer.seriesguide.shows.search.discover
 
@@ -30,7 +30,7 @@ class ShowsDiscoverAdapter(
     private var hasError: Boolean = false
     private var showWatchlistActions: Boolean = false
     private val searchResults = mutableListOf<SearchResult>()
-    private val links: MutableList<DiscoverShowsLink> = mutableListOf()
+    private var links: List<DiscoverShowsLink> = emptyList()
 
     val layoutManager = AutoGridLayoutManager(
         context, R.dimen.show_grid_column_width,
@@ -68,14 +68,15 @@ class ShowsDiscoverAdapter(
     }
 
     private fun updateLinks(enableTraktFeatures: Boolean) {
-        val links = mutableListOf(DiscoverShowsLink.POPULAR)
-        if (enableTraktFeatures) {
-            links.add(DiscoverShowsLink.WATCHED)
-            links.add(DiscoverShowsLink.COLLECTION)
-            links.add(DiscoverShowsLink.WATCHLIST)
+        links = buildList {
+            add(DiscoverShowsLink.SEARCH)
+            add(DiscoverShowsLink.POPULAR)
+            if (enableTraktFeatures) {
+                add(DiscoverShowsLink.WATCHED)
+                add(DiscoverShowsLink.COLLECTION)
+                add(DiscoverShowsLink.WATCHLIST)
+            }
         }
-        this.links.clear()
-        this.links.addAll(links)
     }
 
     @SuppressLint("NotifyDataSetChanged") // Too much work to track changed positions.
@@ -176,12 +177,9 @@ class ShowsDiscoverAdapter(
         fun bindTo(context: Context, link: DiscoverShowsLink) {
             this.link = link
             binding.textViewDiscoverLink.text = context.getString(link.titleRes)
-            // Add Trakt icon to highlight Trakt profile specific links.
-            if (link != DiscoverShowsLink.POPULAR) {
-                ViewTools.setVectorDrawableLeft(
-                    binding.textViewDiscoverLink,
-                    R.drawable.ic_trakt_primary_24dp
-                )
+            val iconRes = link.iconRes
+            if (iconRes != null) {
+                ViewTools.setVectorDrawableLeft(binding.textViewDiscoverLink, iconRes)
             } else {
                 binding.textViewDiscoverLink.setCompoundDrawables(null, null, null, null)
             }
