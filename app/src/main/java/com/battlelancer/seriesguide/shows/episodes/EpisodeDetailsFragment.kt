@@ -338,7 +338,7 @@ class EpisodeDetailsFragment : Fragment(), EpisodeActionsContract {
             buttonEpisodeSkip.isEnabled = enabled
             buttonEpisodeCheckin.isEnabled = enabled
             buttonEpisodeWatchedUpTo.isEnabled = enabled
-            buttonEpisodeStreamingSearch.isEnabled = enabled
+            // Note: streaming search button enabled state is managed by seasonWatchInfo collector
         }
     }
 
