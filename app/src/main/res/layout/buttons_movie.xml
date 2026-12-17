@@ -168,7 +168,7 @@
             android:layout_height="wrap_content"
             android:contentDescription="@string/action_stream"
             android:text="@string/action_stream"
-            app:icon="@drawable/ic_play_arrow_black_24dp" />
+            app:icon="@drawable/ic_play_arrow_control_24dp" />
 
         <!-- Note: can not wrap in LinearLayout to keep close to search button as it would
              grow out of bounds if long. -->
