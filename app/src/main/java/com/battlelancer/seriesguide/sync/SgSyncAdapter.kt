@@ -31,6 +31,7 @@ import com.battlelancer.seriesguide.shows.tools.ShowTools2
 import com.battlelancer.seriesguide.sync.SyncOptions.SyncType
 import com.battlelancer.seriesguide.traktapi.SgTrakt
 import com.battlelancer.seriesguide.traktapi.TraktCredentials
+import com.battlelancer.seriesguide.traktapi.TraktSettings
 import com.battlelancer.seriesguide.util.TaskManager
 import com.uwetrottmann.androidutils.AndroidUtils
 import com.uwetrottmann.tmdb2.Tmdb
@@ -213,7 +214,17 @@ class SgSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(context, tru
                 progress.throwIfCanceled()
 
                 // sync with trakt (only ratings if hexagon is enabled)
-                if (TraktCredentials.get(context).hasCredentials()) {
+                if (!TraktCredentials.get(context).hasCredentials()) {
+                    Timber.d("Syncing: TRAKT...SKIP")
+                } else if (TraktSettings.hasConnectionIssue(context)) {
+                    // Until the user resolves the connection issue, syncing would just fail again.
+                    // Also, if it occurred during the initial sync, initial down- and uploads would
+                    // be repeated over and over.
+                    // Don't count as failure to so there is no back off penalty for other parts
+                    // (updating show and movie data should still work). Also, so once the issue is
+                    // resolved, the next sync happens soon.
+                    Timber.d("Syncing: TRAKT...SKIP, has connection issue")
+                } else {
                     val resultTraktSync = TraktSync(
                         context,
                         showTools2.get(),
@@ -226,8 +237,6 @@ class SgSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(context, tru
                         resultCode = resultTraktSync
                     }
                     Timber.d("Syncing: TRAKT...DONE")
-                } else {
-                    Timber.d("Syncing: TRAKT...SKIP")
                 }
 
                 progress.throwIfCanceled()

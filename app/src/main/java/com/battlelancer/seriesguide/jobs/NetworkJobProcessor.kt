@@ -18,6 +18,7 @@ import com.battlelancer.seriesguide.jobs.episodes.JobAction
 import com.battlelancer.seriesguide.provider.SeriesGuideContract.Jobs
 import com.battlelancer.seriesguide.settings.NotificationSettings
 import com.battlelancer.seriesguide.traktapi.TraktCredentials
+import com.battlelancer.seriesguide.traktapi.TraktSettings
 import com.battlelancer.seriesguide.util.DBUtils
 import com.uwetrottmann.androidutils.AndroidUtils
 import timber.log.Timber
@@ -35,6 +36,15 @@ class NetworkJobProcessor(private val context: Context) {
     private val shouldSendToTrakt = TraktCredentials.get(context).hasCredentials()
 
     fun process() {
+        // While there is a Trakt connection issue, keep all jobs (also holds back sending them to
+        // Cloud) so they are sent to Trakt once the user resolves the issue, or only to Cloud once
+        // the user disconnects Trakt instead.
+        // Note: must not get to doNetworkJob as it would complete jobs without sending to Trakt.
+        if (shouldSendToTrakt && TraktSettings.hasConnectionIssue(context)) {
+            Timber.d("Trakt connection issue, skip processing jobs")
+            return
+        }
+
         // query for jobs
         val query = context.contentResolver
             .query(Jobs.CONTENT_URI, Jobs.PROJECTION, null, null, Jobs.SORT_OLDEST)
