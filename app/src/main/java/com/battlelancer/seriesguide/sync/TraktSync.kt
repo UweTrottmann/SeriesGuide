@@ -9,9 +9,13 @@ import com.battlelancer.seriesguide.SgApp
 import com.battlelancer.seriesguide.movies.tools.MovieTools
 import com.battlelancer.seriesguide.shows.tools.ShowTools2
 import com.battlelancer.seriesguide.traktapi.SgTrakt
+import com.battlelancer.seriesguide.traktapi.TraktCredentials
 import com.battlelancer.seriesguide.traktapi.TraktSettings
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.traktapi.TraktTools3
 import com.battlelancer.seriesguide.traktapi.TraktTools4
+import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktErrorResponse
+import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktNonNullResponse
 import com.battlelancer.seriesguide.util.Errors
 import com.github.michaelbull.result.getOrElse
 import com.uwetrottmann.androidutils.AndroidUtils
@@ -190,6 +194,11 @@ class TraktSync(
         return true
     }
 
+    /**
+     * Reports auth errors, if the account limit was exceeded or the account is locked as a
+     * [ConnectionIssue] so syncing is skipped until the user resolves it. Logs and reports other
+     * errors.
+     */
     fun <T> handleUnsuccessfulResponse(response: Response<T>, action: String) {
         if (SgTrakt.isUnauthorized(context, response)) {
             return // Do not report auth errors.
@@ -197,12 +206,42 @@ class TraktSync(
             // Currently should only occur on initial sync when uploading items to watchlist or
             // collection (notes upload has its own error handling).
             progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_limit_exceeded_upload))
+            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LIMIT)
         } else if (TraktV2.isAccountLocked(response)) {
             // Note: Even though uploading typically happens after signing in, which should
             // detect locked accounts, it's possible an account becomes locked afterwards.
             progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_account_locked))
+            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LOCKED)
         }
         Errors.logAndReport(action, response)
+    }
+
+    /**
+     * Like [handleUnsuccessfulResponse], but for [TraktTools4] responses that are already logged
+     * and reported. Does nothing if [response] is not one of the handled [TraktErrorResponse].
+     */
+    fun handleErrorResponse(response: TraktNonNullResponse<*>) {
+        when (response) {
+            is TraktErrorResponse.IsUnauthorized -> {
+                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
+            }
+
+            is TraktErrorResponse.IsAccountLimitExceeded -> {
+                progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_limit_exceeded_upload))
+                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LIMIT)
+            }
+
+            is TraktErrorResponse.IsAccountLocked -> {
+                progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_account_locked))
+                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LOCKED)
+            }
+
+            // Don't use else to get a compiler error if new types are added.
+            is TraktErrorResponse.IsNotVip,
+            is TraktErrorResponse.Other,
+            is TraktNonNullResponse.Success -> {
+            }
+        }
     }
 
 }

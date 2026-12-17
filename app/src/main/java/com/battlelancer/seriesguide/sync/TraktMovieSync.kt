@@ -219,21 +219,30 @@ class TraktMovieSync(
     private suspend fun downloadCollection(): MutableSet<Int>? {
         return when (val response = traktSync.traktTools.getCollectedMoviesByTmdbId(traktSync = traktSync.sync)) {
             is Success -> response.data
-            else -> null
+            else -> {
+                traktSync.handleErrorResponse(response)
+                null
+            }
         }
     }
 
     private suspend fun downloadWatchlist(): MutableSet<Int>? {
         return when (val response = traktSync.traktTools.getMoviesOnWatchlistByTmdbId(traktSync = traktSync.sync)) {
             is Success -> response.data
-            else -> null
+            else -> {
+                traktSync.handleErrorResponse(response)
+                null
+            }
         }
     }
 
     private suspend fun downloadWatched(): MutableMap<Int, Int>? {
         return when (val response = traktSync.traktTools.getWatchedMoviesByTmdbId(traktSync = traktSync.sync)) {
             is Success -> response.data
-            else -> null
+            else -> {
+                traktSync.handleErrorResponse(response)
+                null
+            }
         }
     }
 

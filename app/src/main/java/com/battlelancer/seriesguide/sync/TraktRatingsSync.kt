@@ -48,7 +48,10 @@ class TraktRatingsSync(
             when (val response =
                 traktSync.traktTools.getRatingsOfShows(traktSync = traktSync.sync)) {
                 is Success -> response.data
-                else -> null
+                else -> {
+                    traktSync.handleErrorResponse(response)
+                    null
+                }
             }
         } ?: return false
 
@@ -115,7 +118,10 @@ class TraktRatingsSync(
             when (val response =
                 traktSync.traktTools.getRatingsOfEpisodes(traktSync = traktSync.sync)) {
                 is Success -> response.data
-                else -> null
+                else -> {
+                    traktSync.handleErrorResponse(response)
+                    null
+                }
             }
         } ?: return false
 
@@ -181,7 +187,10 @@ class TraktRatingsSync(
             when (val response =
                 traktSync.traktTools.getRatingsOfMovies(traktSync = traktSync.sync)) {
                 is Success -> response.data
-                else -> null
+                else -> {
+                    traktSync.handleErrorResponse(response)
+                    null
+                }
             }
         } ?: return false
 

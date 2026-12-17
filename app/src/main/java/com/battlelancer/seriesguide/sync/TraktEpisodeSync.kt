@@ -81,7 +81,10 @@ class TraktEpisodeSync(
                     traktSync = traktSync.sync
                 )) {
                     is Success -> response.data
-                    else -> null
+                    else -> {
+                        traktSync.handleErrorResponse(response)
+                        null
+                    }
                 }
             } ?: return false
 
@@ -135,7 +138,10 @@ class TraktEpisodeSync(
                     traktSync = traktSync.sync
                 )) {
                     is Success -> response.data
-                    else -> null
+                    else -> {
+                        traktSync.handleErrorResponse(response)
+                        null
+                    }
                 }
             } ?: return false
 

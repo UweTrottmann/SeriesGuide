@@ -3,12 +3,9 @@
 
 package com.battlelancer.seriesguide.sync
 
-import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.provider.SgRoomDatabase
 import com.battlelancer.seriesguide.shows.database.SgShow2Helper
-import com.battlelancer.seriesguide.traktapi.SgTrakt
 import com.battlelancer.seriesguide.traktapi.TraktSettings
-import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktErrorResponse
 import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktNonNullResponse
 import com.battlelancer.seriesguide.util.Errors
 import com.battlelancer.seriesguide.util.TimeTools
@@ -67,10 +64,7 @@ class TraktNotesSync(
                     .execute()
 
                 if (!response.isSuccessful) {
-                    if (SgTrakt.isUnauthorized(context, response)) {
-                        return false
-                    }
-                    Errors.logAndReport(action, response)
+                    traktSync.handleUnsuccessfulResponse(response, action)
                     return false
                 }
 
@@ -177,34 +171,19 @@ class TraktNotesSync(
                     ?: continue // Note got removed in the meantime
 
                 val storedNote = runBlocking(Dispatchers.Default) {
-                    val response = trakt.awaitAndHandleAuthErrorNonNull {
-                        traktSync.traktTools.saveNoteForShow(
-                            showTmdbId,
-                            noteText,
-                            traktNotes = traktNotes
-                        )
-                    }
+                    val response = traktSync.traktTools.saveNoteForShow(
+                        showTmdbId,
+                        noteText,
+                        traktNotes = traktNotes
+                    )
                     when (response) {
                         is TraktNonNullResponse.Success -> response.data
-
-                        is TraktErrorResponse.IsAccountLimitExceeded -> {
-                            traktSync.progress.setImportantMessageIfNone(
-                                context.getString(R.string.trakt_error_limit_exceeded_upload)
-                            )
+                        else -> {
+                            // Reports auth, account limit and locked connection issues,
+                            // for other errors just fail to display generic error.
+                            traktSync.handleErrorResponse(response)
                             null
                         }
-
-                        is TraktErrorResponse.IsAccountLocked -> {
-                            traktSync.progress.setImportantMessageIfNone(
-                                context.getString(R.string.trakt_error_account_locked)
-                            )
-                            null
-                        }
-
-                        // For other errors just fail to display generic error
-                        is TraktErrorResponse.IsNotVip,
-                        is TraktErrorResponse.IsUnauthorized,
-                        is TraktErrorResponse.Other -> null
                     }
                 }
 

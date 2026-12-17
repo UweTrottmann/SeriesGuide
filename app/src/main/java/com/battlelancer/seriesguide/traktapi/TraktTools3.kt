@@ -5,6 +5,7 @@ package com.battlelancer.seriesguide.traktapi
 
 import android.content.Context
 import com.battlelancer.seriesguide.SgApp
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.util.Errors
 import com.battlelancer.seriesguide.util.isRetryError
 import com.github.michaelbull.result.Err
@@ -13,6 +14,7 @@ import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.andThen
 import com.github.michaelbull.result.mapError
 import com.github.michaelbull.result.runCatching
+import com.uwetrottmann.trakt5.TraktV2
 import com.uwetrottmann.trakt5.entities.Show
 import com.uwetrottmann.trakt5.enums.Extended
 import com.uwetrottmann.trakt5.enums.IdType
@@ -131,6 +133,11 @@ object TraktTools3 {
                 }
             } else {
                 if (!SgTrakt.isUnauthorized(context, response)) {
+                    if (TraktV2.isAccountLocked(response)) {
+                        // Only used when syncing, so report connection issue to skip syncing
+                        TraktCredentials.get(context)
+                            .reportConnectionIssue(ConnectionIssue.ACCOUNT_LOCKED)
+                    }
                     Errors.logAndReport(action, response)
                 }
             }
