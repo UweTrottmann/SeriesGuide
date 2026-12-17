@@ -7,6 +7,8 @@ import android.content.Context
 import com.battlelancer.seriesguide.modules.ApplicationContext
 import com.battlelancer.seriesguide.traktapi.SgTrakt
 import com.battlelancer.seriesguide.traktapi.TraktCredentials
+import com.battlelancer.seriesguide.traktapi.TraktSettings
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.uwetrottmann.trakt5.TraktV2
 import dagger.Lazy
 import okhttp3.Authenticator
@@ -70,6 +72,12 @@ class AllApisAuthenticator @Inject constructor(
                 // First try using the current token, it might have been refreshed already
                 Timber.d("Trakt access token outdated, trying again with current one")
                 return response.request.buildNewWithTraktAuthHeader(expectedAuthHeader)
+            }
+
+            // If a previous refresh failed, do not try again until the user has signed in again.
+            if (TraktSettings.getConnectionIssue(context) == ConnectionIssue.AUTH) {
+                Timber.d("Trakt auth connection issue, do not refresh access token")
+                return null
             }
 
             // Refresh the access token or wait on a running refresh.

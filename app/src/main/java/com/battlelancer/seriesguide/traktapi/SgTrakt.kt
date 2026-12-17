@@ -5,6 +5,7 @@ package com.battlelancer.seriesguide.traktapi
 
 import android.content.Context
 import com.battlelancer.seriesguide.BuildConfig
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktErrorResponse
 import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktNonNullResponse
 import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktResponse
@@ -43,7 +44,7 @@ class SgTrakt(
 
     /**
      * Performs a [TraktTools4] [call]. On [TraktErrorResponse.IsUnauthorized] will
-     * [TraktCredentials.setCredentialsInvalid].
+     * [TraktCredentials.reportConnectionIssue] with [ConnectionIssue.AUTH].
      *
      * Note: not handling in [TraktTools4.awaitTraktCall] to not require [Context] or other Android
      * APIs for it.
@@ -53,7 +54,7 @@ class SgTrakt(
     ): TraktResponse<T> {
         val response = call()
         if (response is TraktErrorResponse.IsUnauthorized) {
-            TraktCredentials.get(context).setCredentialsInvalid()
+            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
         }
         return response
     }
@@ -66,7 +67,7 @@ class SgTrakt(
     ): TraktNonNullResponse<T> {
         val response = call()
         if (response is TraktErrorResponse.IsUnauthorized) {
-            TraktCredentials.get(context).setCredentialsInvalid()
+            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
         }
         return response
     }
@@ -75,13 +76,13 @@ class SgTrakt(
 
         /**
          * Returns if the request was not authorized. If it was, also calls
-         * [TraktCredentials.setCredentialsInvalid] to notify the user.
+         * [TraktCredentials.reportConnectionIssue] with [ConnectionIssue.AUTH] to notify the user.
          */
         @JvmStatic
         fun isUnauthorized(context: Context, response: Response<*>): Boolean {
             if (isUnauthorized(response)) {
-                // current access token is invalid, remove it and notify user to re-connect
-                TraktCredentials.get(context).setCredentialsInvalid()
+                // Current access token is invalid, notify user to sign in again
+                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
                 return true
             } else {
                 return false
@@ -125,8 +126,8 @@ class SgTrakt(
         }
 
         /**
-         * Executes the given call. If the call fails because auth is invalid, removes the current
-         * access token and displays a warning notification to the user.
+         * Executes the given call. If the call fails because auth is invalid, reports a Trakt
+         * connection issue and displays a warning notification to the user (see [isUnauthorized]).
          */
         fun <T> executeAuthenticatedCall(context: Context, call: Call<T>, action: String): T? {
             try {

@@ -378,8 +378,8 @@
     <!-- Connect trakt -->
     <string name="trakt_required">To use this, connect to Trakt</string>
     <string name="connect_trakt">Connect Trakt</string>
-    <string name="trakt_reconnect">Connect SeriesGuide to Trakt</string>
-    <string name="trakt_reconnect_details">Check your Trakt credentials</string>
+    <string name="trakt_connection_issue_title">Trakt connection issue</string>
+    <string name="trakt_connection_issue_auth">Sign in again to reconnect your Trakt account.</string>
     <string name="waitplease">A moment, please…</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>

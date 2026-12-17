@@ -5,6 +5,7 @@ package com.battlelancer.seriesguide.traktapi
 
 import android.content.Context
 import com.battlelancer.seriesguide.R
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.util.Errors
 import com.uwetrottmann.trakt5.TraktV2
 import com.uwetrottmann.trakt5.entities.Comment
@@ -122,7 +123,7 @@ class TraktComments(
                             context.getString(R.string.trakt_error_credentials)
                         }
                     } else {
-                        TraktCredentials.get(context).setCredentialsInvalid()
+                        TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
                         errorMessageOrNull = context.getString(R.string.trakt_error_credentials)
                     }
                 } else {

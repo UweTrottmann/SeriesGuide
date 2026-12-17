@@ -19,6 +19,7 @@ import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.SgApp
 import com.battlelancer.seriesguide.settings.NotificationSettings
 import com.battlelancer.seriesguide.sync.AccountUtils
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.ui.ShowsActivity
 import com.battlelancer.seriesguide.util.Errors
 import com.uwetrottmann.trakt5.TraktV2
@@ -52,26 +53,35 @@ class TraktCredentials private constructor(context: Context) {
     }
 
     /**
-     * Removes the current trakt access token (but not the username), so [.hasCredentials]
-     * will return `false`, and shows a notification asking the user to re-connect.
+     * If connected, stores the connection [issue] (see [TraktSettings.setConnectionIssue]) and if
+     * it changed shows a notification that sends the user to the Trakt connect screen.
+     *
+     * Keeps the access token and username, so for [ConnectionIssue.AUTH] the user can sign in to
+     * the same account again.
      */
     @Synchronized
-    fun setCredentialsInvalid() {
+    fun reportConnectionIssue(issue: ConnectionIssue) {
         if (!hasCredentials) {
-            // already invalidated credentials
-            return
+            return // Not connected, nothing to resolve
+        }
+        if (!TraktSettings.setConnectionIssue(context, issue)) {
+            return // Connection issue already stored, user was already notified
         }
 
-        removeAccessToken()
-        Timber.e("trakt credentials invalid, removed access token")
+        val message = when (issue) {
+            ConnectionIssue.AUTH -> R.string.trakt_connection_issue_auth
+            ConnectionIssue.ACCOUNT_LIMIT -> R.string.trakt_error_limit_exceeded_upload
+            ConnectionIssue.ACCOUNT_LOCKED -> R.string.trakt_error_account_locked
+        }.let { context.getString(it) }
 
         val nb = NotificationCompat.Builder(context, SgApp.NOTIFICATION_CHANNEL_ERRORS)
         NotificationSettings.setDefaultsForChannelErrors(context, nb)
 
         nb.setSmallIcon(R.drawable.ic_notification)
-        nb.setContentTitle(context.getString(R.string.trakt_reconnect))
-        nb.setContentText(context.getString(R.string.trakt_reconnect_details))
-        nb.setTicker(context.getString(R.string.trakt_reconnect_details))
+        nb.setContentTitle(context.getString(R.string.trakt_connection_issue_title))
+        nb.setContentText(message)
+        nb.setTicker(message)
+        nb.setStyle(NotificationCompat.BigTextStyle().bigText(message))
 
         val intent = TaskStackBuilder.create(context)
             .addNextIntent(Intent(context, ShowsActivity::class.java))
@@ -96,12 +106,14 @@ class TraktCredentials private constructor(context: Context) {
     }
 
     /**
-     * Removes the username and access token.
+     * Removes the username and access token. Also clears any [ConnectionIssue] as it no longer
+     * applies.
      */
     @Synchronized
     fun removeCredentials() {
         removeAccessToken()
         setUsername(null)
+        TraktSettings.clearConnectionIssue(context)
     }
 
     /**

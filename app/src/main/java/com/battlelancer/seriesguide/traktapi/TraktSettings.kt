@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright 2013-2024 Uwe Trottmann
+// SPDX-FileCopyrightText: Copyright © 2013 Uwe Trottmann <uwe@uwetrottmann.com>
 
 package com.battlelancer.seriesguide.traktapi
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.battlelancer.seriesguide.util.TimeTools
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.threeten.bp.OffsetDateTime
+import timber.log.Timber
 
 /**
  * Settings related to Trakt integration.
@@ -77,6 +83,29 @@ object TraktSettings {
      */
     private const val KEY_QUICK_CHECKIN
             : String = "com.battlelancer.seriesguide.trakt.quickcheckin"
+
+    private const val KEY_CONNECTION_ISSUE
+            : String = "trakt.connection_issue"
+
+    /**
+     * An issue with the Trakt connection that the user has to resolve. While there is one, syncing
+     * with Trakt and sending network jobs is skipped. The [value] is stored, so do not change it.
+     */
+    enum class ConnectionIssue(val value: String) {
+        /** The access token is invalid, the user has to sign in again. */
+        AUTH("auth"),
+
+        /** An account limit (list or item count, ...) was exceeded. */
+        ACCOUNT_LIMIT("account_limit"),
+
+        /** The account is locked, the user has to contact Trakt support. */
+        ACCOUNT_LOCKED("account_locked");
+
+        companion object {
+            fun fromValue(value: String?): ConnectionIssue? =
+                entries.find { it.value == value }
+        }
+    }
 
     /**
      * The last time show ratings have changed or 0 if no value exists.
@@ -287,4 +316,68 @@ object TraktSettings {
         return PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(KEY_QUICK_CHECKIN, false)
     }
+
+    /**
+     * Returns the [ConnectionIssue] the user has to resolve, or null if there is none.
+     */
+    fun getConnectionIssue(context: Context): ConnectionIssue? {
+        val value = PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_CONNECTION_ISSUE, null)
+        return ConnectionIssue.fromValue(value)
+    }
+
+    fun hasConnectionIssue(context: Context): Boolean = getConnectionIssue(context) != null
+
+    /**
+     * Stores the [issue] until the user resolves it, see [clearConnectionIssue].
+     *
+     * If there already is one, keeps it, unless [issue] is [ConnectionIssue.AUTH] as nothing
+     * works without valid auth.
+     *
+     * Use [TraktCredentials.reportConnectionIssue] instead to also notify the user.
+     *
+     * @return If the stored connection issue was changed.
+     */
+    @Synchronized
+    fun setConnectionIssue(context: Context, issue: ConnectionIssue): Boolean {
+        val currentIssue = getConnectionIssue(context)
+        if (currentIssue == issue) return false
+        if (currentIssue != null && issue != ConnectionIssue.AUTH) return false
+        Timber.w("Trakt connection issue: %s", issue)
+        PreferenceManager.getDefaultSharedPreferences(context).edit {
+            putString(KEY_CONNECTION_ISSUE, issue.value)
+        }
+        return true
+    }
+
+    /**
+     * Removes any stored [ConnectionIssue].
+     */
+    @Synchronized
+    fun clearConnectionIssue(context: Context) {
+        if (!hasConnectionIssue(context)) return
+        Timber.i("Trakt connection issue cleared")
+        PreferenceManager.getDefaultSharedPreferences(context).edit {
+            remove(KEY_CONNECTION_ISSUE)
+        }
+    }
+
+    /**
+     * Emits the current [ConnectionIssue] (or null if there is none) and then each time it
+     * changes. Stops listening for changes once collection is canceled.
+     */
+    fun connectionIssueChanges(context: Context): Flow<ConnectionIssue?> = callbackFlow {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+        // Keep a reference to the listener, SharedPreferences only holds a weak one
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
+            if (key == KEY_CONNECTION_ISSUE) {
+                val value = sharedPrefs.getString(KEY_CONNECTION_ISSUE, null)
+                trySend(ConnectionIssue.fromValue(value))
+            }
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        // Register before reading the current value to not miss a change
+        trySend(getConnectionIssue(context))
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.distinctUntilChanged()
 }
