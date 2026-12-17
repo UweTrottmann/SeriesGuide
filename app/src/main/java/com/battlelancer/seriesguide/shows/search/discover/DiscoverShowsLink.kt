@@ -15,7 +15,7 @@ enum class DiscoverShowsLink(
      */
     @param:DrawableRes val iconRes: Int? = null
 ) {
-    POPULAR(0, R.string.title_popular),
+    POPULAR(0, R.string.title_popular, R.drawable.ic_popular_primary_24dp),
     NEW_EPISODES(1, R.string.title_new_episodes),
     WATCHED(2, R.string.watched_shows, R.drawable.ic_trakt_primary_24dp),
     COLLECTION(3, R.string.title_library, R.drawable.ic_trakt_primary_24dp),

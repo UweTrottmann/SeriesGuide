@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?android:attr/textColorPrimary"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer edge -->
+    <path
+        android:pathData="M12,3a9,9 0,1 1,0 18a9,9 0,1 1,0 -18Z"
+        android:strokeWidth="2"
+        android:strokeColor="@android:color/black" />
+    <!-- Center hub around the hole -->
+    <path
+        android:pathData="M12,9.5a2.5,2.5 0,1 1,0 5a2.5,2.5 0,1 1,0 -5Z"
+        android:strokeWidth="2"
+        android:strokeColor="@android:color/black" />
+    <!-- Light reflections on the data surface -->
+    <path
+        android:pathData="M10.03,6.59A5.75,5.75 0,0 0,6.59 10.03M13.97,17.41A5.75,5.75 0,0 0,17.41 13.97"
+        android:strokeWidth="1.5"
+        android:strokeColor="@android:color/black"
+        android:strokeLineCap="round" />
+</vector>
