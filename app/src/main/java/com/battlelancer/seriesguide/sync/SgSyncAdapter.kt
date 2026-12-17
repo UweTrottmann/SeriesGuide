@@ -199,9 +199,9 @@ class SgSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(context, tru
                             UpdateResult.INCOMPLETE
                         }
                     }
-                    Timber.d("Syncing: Hexagon...DONE")
+                    Timber.d("Syncing: HEXAGON...DONE")
                 } else {
-                    Timber.d("Syncing: Hexagon...SKIP")
+                    Timber.d("Syncing: HEXAGON...SKIP")
                 }
 
                 progress.throwIfCanceled()
@@ -225,9 +225,9 @@ class SgSyncAdapter(context: Context) : AbstractThreadedSyncAdapter(context, tru
                     if (resultCode == UpdateResult.SUCCESS) {
                         resultCode = resultTraktSync
                     }
-                    Timber.d("Syncing: trakt...DONE")
+                    Timber.d("Syncing: TRAKT...DONE")
                 } else {
-                    Timber.d("Syncing: trakt...SKIP")
+                    Timber.d("Syncing: TRAKT...SKIP")
                 }
 
                 progress.throwIfCanceled()
