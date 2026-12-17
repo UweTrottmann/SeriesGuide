@@ -6,8 +6,10 @@ package com.battlelancer.seriesguide.modules
 import android.content.Context
 import android.os.Build
 import android.os.StatFs
+import com.battlelancer.seriesguide.BuildConfig
 import com.battlelancer.seriesguide.tmdbapi.SgTmdbInterceptor
 import com.battlelancer.seriesguide.traktapi.SgTraktInterceptor
+import com.battlelancer.seriesguide.traktapi.TraktDebugInterceptor
 import com.battlelancer.seriesguide.util.AllApisAuthenticator
 import com.battlelancer.seriesguide.util.PackageTools
 import dagger.Module
@@ -49,6 +51,9 @@ open class HttpClientModule {
         }
         builder.addInterceptor(tmdbInterceptor)
         builder.addInterceptor(traktInterceptor)
+        if (BuildConfig.DEBUG) {
+            builder.addInterceptor(TraktDebugInterceptor)
+        }
         // To diagnose issues, log network requests (headers only)
 //        builder.addNetworkInterceptor(
 //            HttpLoggingInterceptor()

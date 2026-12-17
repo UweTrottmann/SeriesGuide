@@ -25,6 +25,7 @@ import com.battlelancer.seriesguide.settings.AppSettings
 import com.battlelancer.seriesguide.shows.database.SgEpisode2WithShow
 import com.battlelancer.seriesguide.sync.SgSyncAdapter
 import com.battlelancer.seriesguide.traktapi.TraktCredentials
+import com.battlelancer.seriesguide.traktapi.TraktDebugInterceptor
 import com.battlelancer.seriesguide.traktapi.TraktOAuthSettings
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
@@ -80,6 +81,13 @@ class DebugViewFragment : AppCompatDialogFragment() {
             )
         }
 
+        binding.buttonDebugViewTraktSimulateError.apply {
+            text = traktSimulateErrorText(TraktDebugInterceptor.mode)
+            setOnClickListener {
+                text = traktSimulateErrorText(TraktDebugInterceptor.nextMode())
+            }
+        }
+
         binding.buttonDebugViewTriggerJobProcessing.setOnClickListener {
             SgSyncAdapter.requestSyncJobsImmediate(requireContext())
         }
@@ -108,6 +116,13 @@ class DebugViewFragment : AppCompatDialogFragment() {
             .setView(binding.getRoot())
             .create()
     }
+
+    private fun traktSimulateErrorText(mode: TraktDebugInterceptor.Mode): String =
+        if (mode == TraktDebugInterceptor.Mode.OFF) {
+            "Simulate Trakt error: OFF"
+        } else {
+            "Simulate Trakt error: ${mode.code} ${mode.message}"
+        }
 
     private fun insertPlayUnlockState(isEntitled: Boolean) {
         if (BuildConfig.DEBUG) {
