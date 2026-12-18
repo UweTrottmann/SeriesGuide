@@ -122,19 +122,13 @@ class TraktCredentials private constructor(context: Context) {
     }
 
     /**
-     * Only removes the access token, but keeps the username.
-     */
-    private fun removeAccessToken() {
-        TraktOAuthSettings.storeAccessToken(context, null)
-    }
-
-    /**
-     * Removes the username and access token. Also clears any [ConnectionIssue] as it no longer
+     * Removes the username, access and refresh token. Also clears any [ConnectionIssue] as it no
+     * longer
      * applies.
      */
     @Synchronized
     fun removeCredentials() {
-        removeAccessToken()
+        TraktOAuthSettings.clear(context)
         setUsername(null)
         clearConnectionIssue()
     }

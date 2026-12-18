@@ -27,13 +27,25 @@ object TraktOAuthSettings {
         getSettings(context).getString(KEY_ACCESS_TOKEN, null)
 
     /**
-     * Stores the access token, or removes it if `null`.
+     * Stores the access token.
      *
      * @return Returns true if the new value was successfully written to persistent storage.
      */
-    fun storeAccessToken(context: Context, accessToken: String?): Boolean =
+    fun storeAccessToken(context: Context, accessToken: String): Boolean =
         getSettings(context).edit()
             .putString(KEY_ACCESS_TOKEN, accessToken)
+            .commit()
+
+    /**
+     * Removes the access token, refresh token and expiry date.
+     *
+     * @return Returns true if the values were successfully removed from persistent storage.
+     */
+    fun clear(context: Context): Boolean =
+        getSettings(context).edit()
+            .remove(KEY_ACCESS_TOKEN)
+            .remove(KEY_REFRESH_TOKEN)
+            .remove(KEY_ACCESS_TOKEN_EXPIRY_DATE)
             .commit()
 
     /**
