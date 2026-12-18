@@ -25,6 +25,8 @@ import com.battlelancer.seriesguide.dataliberation.DataLiberationActivity
 import com.battlelancer.seriesguide.preferences.MoreOptionsActivity
 import com.battlelancer.seriesguide.stats.StatsActivity
 import com.battlelancer.seriesguide.sync.AccountUtils
+import com.battlelancer.seriesguide.traktapi.ConnectTraktActivity
+import com.battlelancer.seriesguide.traktapi.TraktSettings
 import com.battlelancer.seriesguide.util.SupportTheDev
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
@@ -190,6 +192,9 @@ abstract class BaseTopActivity : BaseMessageActivity() {
         if (BillingTools.hasAccessToPaidFeatures() && HexagonSettings.shouldValidateAccount(this)) {
             onShowCloudAccountWarning()
         }
+        if (TraktSettings.hasConnectionIssue(this)) {
+            showTraktConnectionIssueWarning()
+        }
         if (SupportTheDev.shouldAsk(this)) {
             askForSupport()
         }
@@ -353,6 +358,23 @@ abstract class BaseTopActivity : BaseMessageActivity() {
         }).setAction(R.string.action_check) {
             // forward to cloud setup which can help fix the account issue
             startActivity(Intent(this@BaseTopActivity, CloudSetupActivity::class.java))
+        }.show()
+        this.snackbar = newSnackbar
+    }
+
+    private fun showTraktConnectionIssueWarning() {
+        val snackbar = snackbar
+        if (snackbar != null && snackbar.isShown) {
+            Timber.d("NOT showing Trakt connection issue warning: existing snackbar.")
+            return
+        }
+        val newSnackbar = makeSnackbar(
+            R.string.trakt_connection_issue_title,
+            Snackbar.LENGTH_INDEFINITE
+        )
+        newSnackbar.setAction(R.string.action_check) {
+            // The connect screen shows details and how to resolve the connection issue.
+            startActivity(Intent(this@BaseTopActivity, ConnectTraktActivity::class.java))
         }.show()
         this.snackbar = newSnackbar
     }
