@@ -1,5 +1,5 @@
-// Copyright 2023 Uwe Trottmann
 // SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-FileCopyrightText: Copyright © 2014 Uwe Trottmann <uwe@uwetrottmann.com>
 
 package com.battlelancer.seriesguide.traktapi
 
@@ -9,6 +9,7 @@ import androidx.core.text.HtmlCompat
 import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.SgApp.Companion.getServicesComponent
 import com.battlelancer.seriesguide.sync.SgSyncAdapter
+import com.battlelancer.seriesguide.traktapi.TraktAuthActivityModel.ConnectResult
 import com.battlelancer.seriesguide.util.Errors
 import timber.log.Timber
 import java.math.BigInteger
@@ -96,33 +97,51 @@ class TraktAuthActivity : BaseOAuthActivity() {
         model.connectTrakt(authCode)
     }
 
-    private fun handleTraktConnectResult(event: TraktAuthActivityModel.ConnectResult) {
-        val resultCode = event.code
-        if (resultCode == TraktResult.SUCCESS) {
-            // if we got here, looks like credentials were stored successfully
-            // trigger a sync, notifies user via toast
-            SgSyncAdapter.requestSyncDeltaImmediate(this, true)
-            finish()
-            return
+    private fun handleTraktConnectResult(event: ConnectResult) {
+        val errorMessage: String
+        val debugMessage: String?
+        // Do not use else, so new results cause a compile error until handled here.
+        when (event) {
+            ConnectResult.Success -> {
+                // Credentials were stored successfully: trigger a sync, notifies user via toast.
+                SgSyncAdapter.requestSyncDeltaImmediate(this, true)
+                finish()
+                return
+            }
+
+            ConnectResult.Offline -> {
+                errorMessage = getString(R.string.offline)
+                debugMessage = null
+            }
+
+            ConnectResult.ApiError -> {
+                errorMessage = getString(R.string.api_error_generic, getString(R.string.trakt))
+                debugMessage = null
+            }
+
+            ConnectResult.AccountLocked -> {
+                errorMessage = getString(R.string.trakt_error_account_locked)
+                debugMessage = null
+            }
+
+            is ConnectResult.AuthError -> {
+                errorMessage = getString(R.string.trakt_error_credentials)
+                debugMessage = event.debugMessage
+            }
+
+            is ConnectResult.StorageError -> {
+                errorMessage = getString(R.string.trakt_error_credentials)
+                debugMessage = event.debugMessage
+            }
         }
 
-        // handle errors
-        var errorText: CharSequence = when (resultCode) {
-            TraktResult.OFFLINE -> getString(R.string.offline)
-            TraktResult.API_ERROR -> getString(
-                R.string.api_error_generic,
-                getString(R.string.trakt)
-            )
-            TraktResult.ACCOUNT_LOCKED -> getString(R.string.trakt_error_account_locked)
-            TraktResult.AUTH_ERROR, TraktResult.ERROR -> getString(R.string.trakt_error_credentials)
-            else -> getString(R.string.trakt_error_credentials)
-        }
-
-        if (event.debugMessage != null) {
-            errorText = HtmlCompat.fromHtml(
-                "<p>$errorText</p><p><i>${event.debugMessage}</i></p>",
+        val errorText: CharSequence = if (debugMessage != null) {
+            HtmlCompat.fromHtml(
+                "<p>$errorMessage</p><p><i>$debugMessage</i></p>",
                 HtmlCompat.FROM_HTML_MODE_COMPACT
             )
+        } else {
+            errorMessage
         }
 
         setMessage(errorText)

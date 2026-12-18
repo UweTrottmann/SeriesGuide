@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright 2021-2024 Uwe Trottmann
+// SPDX-FileCopyrightText: Copyright © 2021 Uwe Trottmann <uwe@uwetrottmann.com>
 
 package com.battlelancer.seriesguide.traktapi
 
@@ -21,17 +21,23 @@ import retrofit2.Response
 import retrofit2.awaitResponse
 import timber.log.Timber
 import java.io.IOException
-import com.battlelancer.seriesguide.enums.Result as SgResult
 
 class TraktAuthActivityModel(application: Application) : AndroidViewModel(application) {
 
-    data class ConnectResult(
-        /**
-         * One of {@link TraktResult}.
-         */
-        val code: Int,
-        val debugMessage: String? = null
-    )
+    sealed interface ConnectResult {
+        data object Success : ConnectResult
+        data object Offline : ConnectResult
+
+        /** The auth code or tokens are invalid, or a request using them was rejected. */
+        data class AuthError(val debugMessage: String? = null) : ConnectResult
+
+        /** The Trakt API failed or returned unexpected data. */
+        data object ApiError : ConnectResult
+        data object AccountLocked : ConnectResult
+
+        /** Storing the credentials failed. */
+        data class StorageError(val debugMessage: String) : ConnectResult
+    }
 
     var connectInProgress: Boolean = false
     val connectResult = MutableLiveData<ConnectResult>()
@@ -43,17 +49,16 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
     fun connectTrakt(authCode: String?) = viewModelScope.launch(Dispatchers.Default) {
         connectInProgress = true
 
-        @Suppress("CascadeIf", "BlockingMethodInNonBlockingContext")
-        val taskResult = withContext(Dispatchers.IO) {
+        val taskResult: ConnectResult = withContext(Dispatchers.IO) {
             // check for connectivity
             if (!AndroidUtils.isNetworkConnected(getApplication())) {
-                return@withContext ConnectResult(TraktResult.OFFLINE)
+                return@withContext ConnectResult.Offline
             }
 
             // check if we have any usable data
             if (authCode.isNullOrEmpty()) {
                 Timber.e("Failed because auth code is empty.")
-                return@withContext ConnectResult(TraktResult.AUTH_ERROR)
+                return@withContext ConnectResult.AuthError()
             }
 
             val trakt = SgApp.getServicesComponent(getApplication()).trakt()
@@ -74,8 +79,7 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
                         "get access token", response,
                         SgTrakt.checkForTraktOAuthError(trakt, response)
                     )
-                    return@withContext ConnectResult(
-                        TraktResult.AUTH_ERROR,
+                    return@withContext ConnectResult.AuthError(
                         "get access token HTTP " + response.code()
                     )
                 }
@@ -86,13 +90,13 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
             // did we obtain all required data?
             if (accessToken.isNullOrEmpty()) {
                 Timber.e("Failed to obtain access token.")
-                return@withContext ConnectResult(TraktResult.AUTH_ERROR)
+                return@withContext ConnectResult.AuthError()
             } else if (refreshToken.isNullOrEmpty()) {
                 Timber.e("Failed to obtain refresh token")
-                return@withContext ConnectResult(TraktResult.AUTH_ERROR)
+                return@withContext ConnectResult.AuthError()
             } else if (expiresIn < 1) {
                 Timber.e("Failed because no valid expiry time.")
-                return@withContext ConnectResult(TraktResult.AUTH_ERROR)
+                return@withContext ConnectResult.AuthError()
             }
 
             // reset sync state before hasCredentials may return true
@@ -104,13 +108,13 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
             if (!TraktCredentials.get(getApplication()).hasCredentials()) {
                 // saving access token failed, abort.
                 Timber.e("Failed because access token can not be stored.")
-                return@withContext ConnectResult(SgResult.ERROR, "access token not stored")
+                return@withContext ConnectResult.StorageError("access token not stored")
             }
             if (!TraktOAuthSettings.storeRefreshData(getApplication(), refreshToken, expiresIn)) {
                 // saving refresh token failed, abort.
                 Timber.e("Failed because refresh data can not be stored.")
                 TraktCredentials.get(getApplication()).removeCredentials()
-                return@withContext ConnectResult(SgResult.ERROR, "refresh token not stored")
+                return@withContext ConnectResult.StorageError("refresh token not stored")
             }
 
             // get user and display name
@@ -134,14 +138,13 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
                         TraktV2.isUnauthorized(response) -> {
                             // access token already is invalid, remove it :(
                             TraktCredentials.get(getApplication()).removeCredentials()
-                            ConnectResult(TraktResult.AUTH_ERROR)
+                            ConnectResult.AuthError()
                         }
                         TraktV2.isAccountLocked(response) -> {
-                            ConnectResult(TraktResult.ACCOUNT_LOCKED)
+                            ConnectResult.AccountLocked
                         }
                         else -> {
-                            ConnectResult(
-                                TraktResult.AUTH_ERROR,
+                            ConnectResult.AuthError(
                                 "get user settings HTTP " + response.code()
                             )
                         }
@@ -149,24 +152,22 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
                 }
             } catch (e: Exception) {
                 Errors.logAndReport("get user settings", e)
-                return@withContext ConnectResult(
-                    if (AndroidUtils.isNetworkConnected(getApplication())) {
-                        TraktResult.API_ERROR
-                    } else {
-                        TraktResult.OFFLINE
-                    }
-                )
+                return@withContext if (AndroidUtils.isNetworkConnected(getApplication())) {
+                    ConnectResult.ApiError
+                } else {
+                    ConnectResult.Offline
+                }
             }
 
             // did we obtain a username (display name is not required)?
             if (username.isNullOrEmpty()) {
                 Timber.e("Failed because returned user name is empty.")
-                return@withContext ConnectResult(TraktResult.API_ERROR)
+                return@withContext ConnectResult.ApiError
             }
             TraktCredentials.get(getApplication()).storeUsername(username, displayname)
 
             Timber.i("Successfully connected to Trakt.")
-            return@withContext ConnectResult(SgResult.SUCCESS)
+            return@withContext ConnectResult.Success
         }
 
         connectInProgress = false
