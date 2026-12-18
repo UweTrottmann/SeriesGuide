@@ -35,6 +35,9 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
         data object ApiError : ConnectResult
         data object AccountLocked : ConnectResult
 
+        /** Signed in again to a different account than the connected one. */
+        data object DifferentAccount : ConnectResult
+
         /** Storing the credentials failed. */
         data class StorageError(val debugMessage: String) : ConnectResult
     }
@@ -45,9 +48,23 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
     /**
      * Expects a valid Trakt OAuth auth code. Retrieves the access token and username
      * for the associated user. If successful, the credentials and user info are stored.
+     *
+     * If signing in again to resolve a [TraktSettings.ConnectionIssue], only allows the same
+     * account and if it fails restores the previous credentials, so the connection issue remains.
      */
     fun connectTrakt(authCode: String?) = viewModelScope.launch(Dispatchers.Default) {
         connectInProgress = true
+
+        // If signing in again because of a connection issue jobs and sync state should not be
+        // cleared so they can resume once the new access token was stored.
+        val credentials = TraktCredentials.get(getApplication())
+        val isSignInAgain = credentials.hasCredentials()
+                && TraktSettings.hasConnectionIssue(getApplication())
+        val previousUsername = credentials.username
+        val previousAccessToken = if (isSignInAgain) credentials.accessToken else null
+        val previousRefreshToken =
+            if (isSignInAgain) TraktOAuthSettings.getRefreshToken(getApplication()) else null
+        var hasStoredNewTokens = false
 
         val taskResult: ConnectResult = withContext(Dispatchers.IO) {
             // check for connectivity
@@ -99,11 +116,14 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
                 return@withContext ConnectResult.AuthError()
             }
 
-            // reset sync state before hasCredentials may return true
-            NetworkJobProcessor(getApplication()).removeObsoleteJobs(false)
-            TraktSettings.resetToInitialSync(getApplication())
+            if (!isSignInAgain) {
+                // reset sync state before hasCredentials may return true
+                NetworkJobProcessor(getApplication()).removeObsoleteJobs(false)
+                TraktSettings.resetToInitialSync(getApplication())
+            }
 
             // store the access token, refresh token and expiry time
+            hasStoredNewTokens = true
             TraktCredentials.get(getApplication()).storeAccessToken(accessToken)
             if (!TraktCredentials.get(getApplication()).hasCredentials()) {
                 // saving access token failed, abort.
@@ -113,7 +133,9 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
             if (!TraktOAuthSettings.storeRefreshData(getApplication(), refreshToken, expiresIn)) {
                 // saving refresh token failed, abort.
                 Timber.e("Failed because refresh data can not be stored.")
-                TraktCredentials.get(getApplication()).removeCredentials()
+                if (!isSignInAgain) {
+                    TraktCredentials.get(getApplication()).removeCredentials()
+                }
                 return@withContext ConnectResult.StorageError("refresh token not stored")
             }
 
@@ -137,7 +159,10 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
                     return@withContext when {
                         TraktV2.isUnauthorized(response) -> {
                             // access token already is invalid, remove it :(
-                            TraktCredentials.get(getApplication()).removeCredentials()
+                            // If signing in again, previous credentials are restored instead.
+                            if (!isSignInAgain) {
+                                TraktCredentials.get(getApplication()).removeCredentials()
+                            }
                             ConnectResult.AuthError()
                         }
                         TraktV2.isAccountLocked(response) -> {
@@ -164,14 +189,44 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
                 Timber.e("Failed because returned user name is empty.")
                 return@withContext ConnectResult.ApiError
             }
+            if (isSignInAgain && username != previousUsername) {
+                // Jobs and sync state are for the connected account, so require to disconnect
+                // before connecting a different account.
+                // Note: Trakt now does allow to change the username, so to improve detection should
+                // switch to comparing UUID in the future.
+                Timber.e("Failed because signed in to a different account.")
+                return@withContext ConnectResult.DifferentAccount
+            }
             TraktCredentials.get(getApplication()).storeUsername(username, displayname)
+            // Clear connection issue last, so syncing only resumes once credentials are complete.
+            TraktCredentials.get(getApplication()).clearConnectionIssue()
 
             Timber.i("Successfully connected to Trakt.")
             return@withContext ConnectResult.Success
         }
 
+        if (isSignInAgain && hasStoredNewTokens && taskResult != ConnectResult.Success) {
+            restoreCredentials(previousAccessToken, previousRefreshToken)
+        }
+
         connectInProgress = false
         connectResult.postValue(taskResult)
+    }
+
+    /**
+     * Restores the access and refresh token from before signing in again, so the user can not
+     * accidentally use another account or a broken sign-in, and the connection issue remains.
+     */
+    private fun restoreCredentials(accessToken: String?, refreshToken: String?) {
+        Timber.i("Restoring previous Trakt credentials.")
+        val credentials = TraktCredentials.get(getApplication())
+        if (accessToken.isNullOrEmpty()) {
+            credentials.removeCredentials() // Should not happen, but do not keep new token.
+        } else {
+            credentials.storeAccessToken(accessToken)
+        }
+        // The access token is invalid anyhow, so no need to restore expiry time.
+        TraktOAuthSettings.storeRefreshData(getApplication(), refreshToken ?: "", 0)
     }
 
 }

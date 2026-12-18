@@ -352,6 +352,8 @@ object TraktSettings {
 
     /**
      * Removes any stored [ConnectionIssue].
+     *
+     * Use [TraktCredentials.clearConnectionIssue] instead to also remove its notification.
      */
     @Synchronized
     fun clearConnectionIssue(context: Context) {
