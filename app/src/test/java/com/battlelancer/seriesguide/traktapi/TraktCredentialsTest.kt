@@ -26,6 +26,7 @@ class TraktCredentialsTest {
 
     companion object {
         private const val TEST_USERNAME = "username"
+        private const val TEST_DISPLAY_NAME = "Display Name"
         private const val TEST_ACCESS_TOKEN = "access-token"
         private const val TEST_REFRESH_TOKEN = "refresh-token"
         private const val TEST_EXPIRES_IN = 3600L // 1 hour
@@ -47,7 +48,7 @@ class TraktCredentialsTest {
      * account. The instance used to store it does not migrate as there is no username, yet.
      */
     private fun storeUsername() {
-        TraktCredentials(context).storeUsername(TEST_USERNAME, "Display Name")
+        TraktCredentials(context).storeUsername(TEST_USERNAME, TEST_DISPLAY_NAME)
     }
 
     /**
@@ -59,6 +60,18 @@ class TraktCredentialsTest {
             .edit(commit = true) {
                 putString(TraktOAuthSettings.KEY_REFRESH_TOKEN, TEST_REFRESH_TOKEN)
             }
+    }
+
+    @Test
+    fun storeUsername_emptyDisplayName_removesPrevious() {
+        val credentials = TraktCredentials(context)
+        credentials.storeUsername(TEST_USERNAME, TEST_DISPLAY_NAME)
+        val otherUsername = "other-username"
+
+        assertThat(credentials.storeUsername(otherUsername, "")).isTrue()
+
+        assertThat(credentials.username).isEqualTo(otherUsername)
+        assertThat(credentials.displayName).isNull()
     }
 
     @Test

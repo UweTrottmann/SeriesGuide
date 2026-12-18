@@ -127,14 +127,14 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
     }
 
     /**
-     * Removes the username, access and refresh token. Also clears any [ConnectionIssue] as it no
-     * longer
+     * Removes the username, display name, access and refresh token. Also clears any [ConnectionIssue]
+     * as it no longer
      * applies.
      */
     @Synchronized
     fun removeCredentials() {
         TraktOAuthSettings.clear(context)
-        setUsername(null)
+        setUser(null, null)
         clearConnectionIssue()
     }
 
@@ -187,26 +187,20 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
     }
 
     /**
-     * Stores the given user name and display name.
+     * Stores the given user name and display name. If the display name is empty, removes any
+     * stored one. Returns `false` if storing failed.
      */
     @Synchronized
     fun storeUsername(username: String, displayname: String?): Boolean {
         require(!TextUtils.isEmpty(username)) { "Username is null or empty." }
-        return (setUsername(username)
-                && !TextUtils.isEmpty(displayname) && setDisplayname(displayname))
+        return setUser(username, displayname?.ifEmpty { null })
     }
 
-    private fun setUsername(username: String?): Boolean {
+    private fun setUser(username: String?, displayname: String?): Boolean {
         this.username = username
         return PreferenceManager.getDefaultSharedPreferences(context)
             .edit()
             .putString(KEY_USERNAME, username)
-            .commit()
-    }
-
-    private fun setDisplayname(displayname: String?): Boolean {
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
             .putString(KEY_DISPLAYNAME, displayname)
             .commit()
     }
