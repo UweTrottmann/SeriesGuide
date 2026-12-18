@@ -6,9 +6,12 @@ package com.battlelancer.seriesguide.traktapi
 import android.content.Context
 import android.content.SharedPreferences
 import android.text.format.DateUtils
+import androidx.annotation.VisibleForTesting
 
 /**
  * Stores the Trakt OAuth tokens.
+ *
+ * Only [TraktCredentials] should use this, it makes sure writes are synchronized.
  *
  * Note: this settings file is included in Auto Backup and device transfer on purpose, so Trakt
  * stays connected after restoring or moving to a new device.
@@ -16,9 +19,13 @@ import android.text.format.DateUtils
 object TraktOAuthSettings {
 
     private const val KEY_ACCESS_TOKEN = "trakt.access_token"
-    private const val KEY_REFRESH_TOKEN = "trakt.refresh_token"
+
+    @VisibleForTesting
+    internal const val KEY_REFRESH_TOKEN = "trakt.refresh_token"
     private const val KEY_ACCESS_TOKEN_EXPIRY_DATE = "trakt.access_token_expiry"
-    private const val SETTINGS_FILE = "trakt-oauth-settings"
+
+    @VisibleForTesting
+    internal const val SETTINGS_FILE = "trakt-oauth-settings"
 
     /**
      * Returns the access token or `null` if there is none.
@@ -27,13 +34,25 @@ object TraktOAuthSettings {
         getSettings(context).getString(KEY_ACCESS_TOKEN, null)
 
     /**
-     * Stores the access token.
+     * Stores the access token, refresh token and expiry date at once, so the stored tokens always
+     * belong together.
      *
-     * @return Returns true if the new value was successfully written to persistent storage.
+     * @param expiresIn The access token expires duration in seconds.
+     * @return Returns true if the new values were successfully written to persistent storage.
      */
-    fun storeAccessToken(context: Context, accessToken: String): Boolean =
+    fun storeTokens(
+        context: Context,
+        accessToken: String,
+        refreshToken: String,
+        expiresIn: Long
+    ): Boolean =
         getSettings(context).edit()
             .putString(KEY_ACCESS_TOKEN, accessToken)
+            .putString(KEY_REFRESH_TOKEN, refreshToken)
+            .putLong(
+                KEY_ACCESS_TOKEN_EXPIRY_DATE,
+                System.currentTimeMillis() + expiresIn * DateUtils.SECOND_IN_MILLIS
+            )
             .commit()
 
     /**
@@ -53,20 +72,6 @@ object TraktOAuthSettings {
      */
     fun getRefreshToken(context: Context): String? =
         getSettings(context).getString(KEY_REFRESH_TOKEN, null)
-
-    /**
-     * @param refreshToken The trakt refresh token.
-     * @param expiresIn The trakt access token expires duration in seconds.
-     * @return Returns true if the new values were successfully written to persistent storage.
-     */
-    fun storeRefreshData(context: Context, refreshToken: String, expiresIn: Long): Boolean =
-        getSettings(context).edit()
-            .putString(KEY_REFRESH_TOKEN, refreshToken)
-            .putLong(
-                KEY_ACCESS_TOKEN_EXPIRY_DATE,
-                System.currentTimeMillis() + expiresIn * DateUtils.SECOND_IN_MILLIS
-            )
-            .commit()
 
     private fun getSettings(context: Context): SharedPreferences =
         context.getSharedPreferences(SETTINGS_FILE, Context.MODE_PRIVATE)

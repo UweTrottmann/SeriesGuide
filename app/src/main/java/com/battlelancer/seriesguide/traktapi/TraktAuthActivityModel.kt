@@ -62,8 +62,7 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
                 && TraktSettings.hasConnectionIssue(getApplication())
         val previousUsername = credentials.username
         val previousAccessToken = if (isSignInAgain) credentials.accessToken else null
-        val previousRefreshToken =
-            if (isSignInAgain) TraktOAuthSettings.getRefreshToken(getApplication()) else null
+        val previousRefreshToken = if (isSignInAgain) credentials.refreshToken else null
         var hasStoredNewTokens = false
 
         val taskResult: ConnectResult = withContext(Dispatchers.IO) {
@@ -124,19 +123,16 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
 
             // store the access token, refresh token and expiry time
             hasStoredNewTokens = true
-            TraktCredentials.get(getApplication()).storeAccessToken(accessToken)
-            if (!TraktCredentials.get(getApplication()).hasCredentials()) {
-                // saving access token failed, abort.
-                Timber.e("Failed because access token can not be stored.")
-                return@withContext ConnectResult.StorageError("access token not stored")
-            }
-            if (!TraktOAuthSettings.storeRefreshData(getApplication(), refreshToken, expiresIn)) {
-                // saving refresh token failed, abort.
-                Timber.e("Failed because refresh data can not be stored.")
+            if (!credentials.storeTokens(accessToken, refreshToken, expiresIn)) {
+                // Saving failed, abort.
+                // SharedPreferences keeps values in memory even if writing to disk failed, so
+                // explicitly remove them. Not needed if signing in again, as restoring previous
+                // credentials (see below) overwrites them.
+                Timber.e("Failed because tokens can not be stored.")
                 if (!isSignInAgain) {
-                    TraktCredentials.get(getApplication()).removeCredentials()
+                    credentials.removeCredentials()
                 }
-                return@withContext ConnectResult.StorageError("refresh token not stored")
+                return@withContext ConnectResult.StorageError("tokens not stored")
             }
 
             // get user and display name
@@ -220,13 +216,12 @@ class TraktAuthActivityModel(application: Application) : AndroidViewModel(applic
     private fun restoreCredentials(accessToken: String?, refreshToken: String?) {
         Timber.i("Restoring previous Trakt credentials.")
         val credentials = TraktCredentials.get(getApplication())
-        if (accessToken.isNullOrEmpty()) {
-            credentials.removeCredentials() // Should not happen, but do not keep new token.
+        if (accessToken.isNullOrEmpty() || refreshToken.isNullOrEmpty()) {
+            credentials.removeCredentials() // Should not happen, but do not keep new tokens.
         } else {
-            credentials.storeAccessToken(accessToken)
+            // The access token is invalid anyhow, so no need to restore expiry time.
+            credentials.storeTokens(accessToken, refreshToken, 0)
         }
-        // The access token is invalid anyhow, so no need to restore expiry time.
-        TraktOAuthSettings.storeRefreshData(getApplication(), refreshToken ?: "", 0)
     }
 
 }

@@ -55,13 +55,15 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
      * If there is no refresh token, does nothing so the user has to connect again.
      */
     private fun migrateAccessToken() {
+        val refreshToken = refreshToken
         if (!accessToken.isNullOrEmpty()
             || username.isNullOrEmpty()
-            || TraktOAuthSettings.getRefreshToken(context).isNullOrEmpty()) {
+            || refreshToken.isNullOrEmpty()) {
             return
         }
         Timber.i("Migrating access token, storing placeholder to trigger refresh")
-        storeAccessToken(MIGRATED_ACCESS_TOKEN)
+        // Not keeping the old access token, so just set as expired.
+        storeTokens(MIGRATED_ACCESS_TOKEN, refreshToken, 0)
     }
 
     /**
@@ -151,12 +153,37 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
         get() = TraktOAuthSettings.getAccessToken(context)
 
     /**
-     * Stores the given access token. Returns `false` if storing failed.
+     * Get the refresh token. Avoid keeping this in memory.
+     */
+    val refreshToken: String?
+        get() = TraktOAuthSettings.getRefreshToken(context)
+
+    /**
+     * Stores the given access and refresh token together. Returns `false` if storing failed.
+     *
+     * @param expiresIn The access token expires duration in seconds.
      */
     @Synchronized
-    fun storeAccessToken(accessToken: String): Boolean {
-        require(!TextUtils.isEmpty(accessToken)) { "Access token is null or empty." }
-        return TraktOAuthSettings.storeAccessToken(context, accessToken)
+    fun storeTokens(accessToken: String, refreshToken: String, expiresIn: Long): Boolean {
+        require(accessToken.isNotEmpty()) { "Access token is empty." }
+        require(refreshToken.isNotEmpty()) { "Refresh token is empty." }
+        return TraktOAuthSettings.storeTokens(context, accessToken, refreshToken, expiresIn)
+    }
+
+    /**
+     * For debugging: replaces the access token, keeps the refresh token.
+     */
+    @Synchronized
+    fun debugReplaceAccessToken(accessToken: String) {
+        TraktOAuthSettings.storeTokens(context, accessToken, refreshToken ?: "", 3600 /* 1 hour */)
+    }
+
+    /**
+     * For debugging: replaces the refresh token, keeps the access token.
+     */
+    @Synchronized
+    fun debugReplaceRefreshToken(refreshToken: String) {
+        TraktOAuthSettings.storeTokens(context, accessToken ?: "", refreshToken, 3600 /* 1 hour */)
     }
 
     /**
@@ -195,7 +222,7 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
      */
     fun refreshAccessToken(trakt: TraktV2): Boolean {
         // Is there a refresh token?
-        val oldRefreshToken = TraktOAuthSettings.getRefreshToken(context)
+        val oldRefreshToken = this.refreshToken
         if (oldRefreshToken.isNullOrEmpty()) {
             Timber.d("refreshAccessToken: no refresh token, give up")
             return false
@@ -230,8 +257,7 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
         }
 
         // store the new access token, refresh token and expiry date
-        if (!storeAccessToken(accessToken)
-            || !TraktOAuthSettings.storeRefreshData(context, refreshToken, expiresIn)) {
+        if (!storeTokens(accessToken, refreshToken, expiresIn)) {
             Timber.e("refreshAccessToken: saving failed")
             return false
         }

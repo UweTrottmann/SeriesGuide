@@ -26,7 +26,6 @@ import com.battlelancer.seriesguide.shows.database.SgEpisode2WithShow
 import com.battlelancer.seriesguide.sync.SgSyncAdapter
 import com.battlelancer.seriesguide.traktapi.TraktCredentials
 import com.battlelancer.seriesguide.traktapi.TraktDebugInterceptor
-import com.battlelancer.seriesguide.traktapi.TraktOAuthSettings
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.Dispatchers
@@ -66,19 +65,15 @@ class DebugViewFragment : AppCompatDialogFragment() {
         }
 
         binding.buttonDebugViewTraktClearRefreshToken.setOnClickListener {
-            TraktOAuthSettings.storeRefreshData(requireContext(), "", 3600 /* 1 hour */)
+            TraktCredentials.get(requireContext()).debugReplaceRefreshToken("")
         }
 
         binding.buttonDebugViewTraktInvalidateAccessToken.setOnClickListener {
-            TraktCredentials.get(requireContext()).storeAccessToken("invalid-token")
+            TraktCredentials.get(requireContext()).debugReplaceAccessToken("invalid-token")
         }
 
         binding.buttonDebugViewTraktInvalidateRefreshToken.setOnClickListener {
-            TraktOAuthSettings.storeRefreshData(
-                requireContext(),
-                "invalid-token",
-                3600 /* 1 hour */
-            )
+            TraktCredentials.get(requireContext()).debugReplaceRefreshToken("invalid-token")
         }
 
         binding.buttonDebugViewTraktSimulateError.apply {

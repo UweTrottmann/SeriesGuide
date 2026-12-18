@@ -4,6 +4,7 @@
 package com.battlelancer.seriesguide.traktapi
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.test.core.app.ApplicationProvider
 import com.battlelancer.seriesguide.EmptyTestApplication
 import com.google.common.truth.Truth.assertThat
@@ -38,8 +39,27 @@ class TraktCredentialsTest {
         TraktCredentials(context).storeUsername(TEST_USERNAME, "Display Name")
     }
 
+    /**
+     * Stores only a refresh token like an install where the access token was still stored in the
+     * system account.
+     */
     private fun storeRefreshToken() {
-        TraktOAuthSettings.storeRefreshData(context, TEST_REFRESH_TOKEN, 3600)
+        context.getSharedPreferences(TraktOAuthSettings.SETTINGS_FILE, Context.MODE_PRIVATE)
+            .edit(commit = true) {
+                putString(TraktOAuthSettings.KEY_REFRESH_TOKEN, TEST_REFRESH_TOKEN)
+            }
+    }
+
+    @Test
+    fun storeTokens_storesBoth() {
+        val credentials = TraktCredentials(context)
+        val testAccessToken = "access-token"
+
+        assertThat(credentials.storeTokens(testAccessToken, TEST_REFRESH_TOKEN, 3600)).isTrue()
+
+        assertThat(credentials.accessToken).isEqualTo(testAccessToken)
+        assertThat(credentials.refreshToken).isEqualTo(TEST_REFRESH_TOKEN)
+        assertThat(credentials.hasCredentials()).isTrue()
     }
 
     @Test
@@ -79,9 +99,8 @@ class TraktCredentialsTest {
     @Test
     fun migrate_hasNewAccessToken_keepsIt() {
         storeUsername()
-        storeRefreshToken()
         val testAccessToken = "access-token"
-        TraktOAuthSettings.storeAccessToken(context, testAccessToken)
+        TraktOAuthSettings.storeTokens(context, testAccessToken, TEST_REFRESH_TOKEN, 3600)
 
         val credentials = TraktCredentials(context)
 
