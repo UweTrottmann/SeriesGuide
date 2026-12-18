@@ -124,6 +124,11 @@ class TraktAuthActivity : BaseOAuthActivity() {
                 debugMessage = null
             }
 
+            ConnectResult.DifferentAccount -> {
+                errorMessage = getString(R.string.trakt_error_different_account)
+                debugMessage = null
+            }
+
             is ConnectResult.AuthError -> {
                 errorMessage = getString(R.string.trakt_error_credentials)
                 debugMessage = event.debugMessage

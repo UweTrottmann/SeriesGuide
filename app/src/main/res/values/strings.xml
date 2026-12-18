@@ -380,6 +380,7 @@
     <string name="connect_trakt">Connect Trakt</string>
     <string name="trakt_connection_issue_title">Trakt connection issue</string>
     <string name="trakt_connection_issue_auth">Sign in again to reconnect your Trakt account.</string>
+    <string name="trakt_error_different_account">This Trakt account has a different username. To sign in, disconnect the current one first.</string>
     <string name="waitplease">A moment, please…</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>

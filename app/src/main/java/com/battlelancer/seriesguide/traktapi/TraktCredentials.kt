@@ -98,6 +98,14 @@ class TraktCredentials private constructor(context: Context) {
     }
 
     /**
+     * Removes any stored [ConnectionIssue] and its notification.
+     */
+    fun clearConnectionIssue() {
+        TraktSettings.clearConnectionIssue(context)
+        context.getSystemService<NotificationManager>()?.cancel(SgApp.NOTIFICATION_TRAKT_AUTH_ID)
+    }
+
+    /**
      * Only removes the access token, but keeps the username.
      */
     private fun removeAccessToken() {
@@ -113,7 +121,7 @@ class TraktCredentials private constructor(context: Context) {
     fun removeCredentials() {
         removeAccessToken()
         setUsername(null)
-        TraktSettings.clearConnectionIssue(context)
+        clearConnectionIssue()
     }
 
     /**
