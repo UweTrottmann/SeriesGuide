@@ -17,7 +17,9 @@ import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.backend.settings.HexagonSettings
 import com.battlelancer.seriesguide.databinding.FragmentConnectTraktCredentialsBinding
 import com.battlelancer.seriesguide.shows.ShowsActivityImpl
+import com.battlelancer.seriesguide.sync.SgSyncAdapter
 import com.battlelancer.seriesguide.sync.SyncProgress
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.ui.ShowsActivity
 import com.battlelancer.seriesguide.ui.widgets.FeatureStatusView.FeatureState
 import com.battlelancer.seriesguide.util.ThemeUtils
@@ -70,6 +72,13 @@ class ConnectTraktCredentialsFragment : Fragment() {
                 }
             }
         }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                TraktSettings.connectionIssueChanges(requireContext()).collect {
+                    updateConnectionIssueViews(it)
+                }
+            }
+        }
     }
 
     override fun onStart() {
@@ -102,6 +111,52 @@ class ConnectTraktCredentialsFragment : Fragment() {
         }
         setAccountButtonState(!hasCredentials)
         binding.buttonTraktLibrary.isGone = !hasCredentials
+    }
+
+    /**
+     * Shows details about the connection [issue] and an action to resolve it. The account button
+     * stays available, so the user can always disconnect instead.
+     */
+    private fun updateConnectionIssueViews(issue: ConnectionIssue?) {
+        val binding = binding ?: return
+        val textView = binding.textViewTraktConnectionIssue
+        val button = binding.buttonTraktConnectionIssueAction
+        if (issue == null) {
+            textView.isGone = true
+            button.isGone = true
+            return
+        }
+
+        val message = when (issue) {
+            ConnectionIssue.AUTH -> R.string.trakt_connection_issue_auth
+            ConnectionIssue.ACCOUNT_LIMIT -> R.string.trakt_connection_issue_limit
+            ConnectionIssue.ACCOUNT_LOCKED -> R.string.trakt_error_account_locked
+        }.let { getString(it) }
+        // While there is a connection issue, jobs are not processed, so also not sent to Cloud
+        textView.text = if (HexagonSettings.isEnabled(requireContext())) {
+            "$message\n\n${getString(R.string.trakt_connection_issue_cloud)}"
+        } else {
+            message
+        }
+        textView.isGone = false
+
+        button.isEnabled = true
+        if (issue == ConnectionIssue.AUTH) {
+            button.setText(R.string.trakt_action_sign_in)
+            button.setOnClickListener {
+                // Like connecting, but clears the connection issue only for the same account
+                it.isEnabled = false
+                startActivity(Intent(activity, TraktAuthActivity::class.java))
+            }
+        } else {
+            button.setText(R.string.action_try_again)
+            button.setOnClickListener {
+                // User says the connection issue is resolved, if not syncing will report it again
+                TraktCredentials.get(requireContext()).clearConnectionIssue()
+                SgSyncAdapter.requestSyncDeltaImmediate(requireContext(), true)
+            }
+        }
+        button.isGone = false
     }
 
     private fun connect() {

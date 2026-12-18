@@ -70,7 +70,7 @@ class TraktCredentials private constructor(context: Context) {
 
         val message = when (issue) {
             ConnectionIssue.AUTH -> R.string.trakt_connection_issue_auth
-            ConnectionIssue.ACCOUNT_LIMIT -> R.string.trakt_error_limit_exceeded_upload
+            ConnectionIssue.ACCOUNT_LIMIT -> R.string.trakt_connection_issue_limit
             ConnectionIssue.ACCOUNT_LOCKED -> R.string.trakt_error_account_locked
         }.let { context.getString(it) }
 
