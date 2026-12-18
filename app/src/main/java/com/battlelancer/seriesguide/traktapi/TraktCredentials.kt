@@ -14,7 +14,6 @@ import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.content.getSystemService
-import androidx.preference.PreferenceManager
 import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.SgApp
 import com.battlelancer.seriesguide.settings.NotificationSettings
@@ -40,8 +39,7 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
         private set
 
     init {
-        username = PreferenceManager.getDefaultSharedPreferences(this.context)
-            .getString(KEY_USERNAME, null)
+        username = TraktSettings.getUsername(this.context)
         migrateAccessToken()
     }
 
@@ -142,8 +140,7 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
      * Get the optional display name.
      */
     val displayName: String?
-        get() = PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(KEY_DISPLAYNAME, null)
+        get() = TraktSettings.getDisplayName(context)
 
     /**
      * Get the access token. Avoid keeping this in memory, maybe calling [hasCredentials]
@@ -198,11 +195,7 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
 
     private fun setUser(username: String?, displayname: String?): Boolean {
         this.username = username
-        return PreferenceManager.getDefaultSharedPreferences(context)
-            .edit()
-            .putString(KEY_USERNAME, username)
-            .putString(KEY_DISPLAYNAME, displayname)
-            .commit()
+        return TraktSettings.storeUser(context, username, displayname)
     }
 
     /**
@@ -283,9 +276,6 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
     }
 
     companion object {
-        private const val KEY_USERNAME = "com.battlelancer.seriesguide.traktuser"
-        private const val KEY_DISPLAYNAME = "com.battlelancer.seriesguide.traktuser.name"
-
         /** An access token that is invalid, see [migrateAccessToken]. */
         @VisibleForTesting
         const val MIGRATED_ACCESS_TOKEN = "invalid-migrated-token"

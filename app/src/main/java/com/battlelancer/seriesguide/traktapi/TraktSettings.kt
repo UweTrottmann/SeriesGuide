@@ -87,6 +87,12 @@ object TraktSettings {
     private const val KEY_CONNECTION_ISSUE
             : String = "trakt.connection_issue"
 
+    private const val KEY_USERNAME
+            : String = "com.battlelancer.seriesguide.traktuser"
+
+    private const val KEY_DISPLAY_NAME
+            : String = "com.battlelancer.seriesguide.traktuser.name"
+
     /**
      * An issue with the Trakt connection that the user has to resolve. While there is one, syncing
      * with Trakt and sending network jobs is skipped. The [value] is stored, so do not change it.
@@ -315,6 +321,40 @@ object TraktSettings {
     fun useQuickCheckin(context: Context): Boolean {
         return PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(KEY_QUICK_CHECKIN, false)
+    }
+
+    /**
+     * Returns the username of the connected Trakt account, or null if there is none.
+     *
+     * Use [TraktCredentials.username] instead.
+     */
+    fun getUsername(context: Context): String? {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_USERNAME, null)
+    }
+
+    /**
+     * Returns the display name of the connected Trakt account, or null if there is none.
+     */
+    fun getDisplayName(context: Context): String? {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(KEY_DISPLAY_NAME, null)
+    }
+
+    /**
+     * Stores the username and display name of the connected Trakt account, removes them if null.
+     *
+     * Use [TraktCredentials.storeUsername] or [TraktCredentials.removeCredentials] instead, they
+     * keep their cached username up to date.
+     *
+     * @return If the values were successfully written to persistent storage.
+     */
+    fun storeUser(context: Context, username: String?, displayName: String?): Boolean {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+            .edit()
+            .putString(KEY_USERNAME, username)
+            .putString(KEY_DISPLAY_NAME, displayName)
+            .commit()
     }
 
     /**

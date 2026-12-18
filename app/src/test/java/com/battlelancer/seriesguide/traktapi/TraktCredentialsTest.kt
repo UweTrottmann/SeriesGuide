@@ -45,10 +45,10 @@ class TraktCredentialsTest {
 
     /**
      * Stores a username like an install where the access token was still stored in the system
-     * account. The instance used to store it does not migrate as there is no username, yet.
+     * account.
      */
     private fun storeUsername() {
-        TraktCredentials(context).storeUsername(TEST_USERNAME, TEST_DISPLAY_NAME)
+        TraktSettings.storeUser(context, TEST_USERNAME, TEST_DISPLAY_NAME)
     }
 
     /**
