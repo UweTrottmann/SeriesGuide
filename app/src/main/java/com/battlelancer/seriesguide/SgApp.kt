@@ -92,6 +92,8 @@ class SgApp : Application() {
 
         const val RELEASE_VERSION_2026_2_0 = 23260200
 
+        const val RELEASE_VERSION_2026_6_0 = 23260600
+
         /**
          * The content authority used to identify the SeriesGuide [android.content.ContentProvider].
          */

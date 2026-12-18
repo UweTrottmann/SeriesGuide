@@ -3,7 +3,6 @@
 
 package com.battlelancer.seriesguide.traktapi
 
-import android.accounts.AccountManager
 import android.annotation.SuppressLint
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -18,7 +17,6 @@ import androidx.preference.PreferenceManager
 import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.SgApp
 import com.battlelancer.seriesguide.settings.NotificationSettings
-import com.battlelancer.seriesguide.sync.AccountUtils
 import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.ui.ShowsActivity
 import com.battlelancer.seriesguide.util.Errors
@@ -31,7 +29,6 @@ import timber.log.Timber
 class TraktCredentials private constructor(context: Context) {
 
     private val context: Context = context.applicationContext
-    private var hasCredentials: Boolean
 
     /**
      * Get the username.
@@ -42,14 +39,33 @@ class TraktCredentials private constructor(context: Context) {
     init {
         username = PreferenceManager.getDefaultSharedPreferences(this.context)
             .getString(KEY_USERNAME, null)
-        hasCredentials = !TextUtils.isEmpty(accessToken)
+        migrateAccessToken()
     }
 
     /**
-     * If there is a username and access token.
+     * The access token used to be stored as the password of the system account. To avoid using
+     * the AccountManager APIs, instead of copying it, store an invalid access token if an account
+     * was connected (username and refresh token exist).
+     * [com.battlelancer.seriesguide.util.AllApisAuthenticator] then obtains a new access token
+     * using the refresh token.
+     *
+     * If there is no refresh token, does nothing so the user has to connect again.
+     */
+    private fun migrateAccessToken() {
+        if (!accessToken.isNullOrEmpty()
+            || username.isNullOrEmpty()
+            || TraktOAuthSettings.getRefreshToken(context).isNullOrEmpty()) {
+            return
+        }
+        Timber.i("Migrating access token, storing placeholder to trigger refresh")
+        storeAccessToken(MIGRATED_ACCESS_TOKEN)
+    }
+
+    /**
+     * If there is an access token.
      */
     fun hasCredentials(): Boolean {
-        return hasCredentials
+        return !accessToken.isNullOrEmpty()
     }
 
     /**
@@ -61,7 +77,7 @@ class TraktCredentials private constructor(context: Context) {
      */
     @Synchronized
     fun reportConnectionIssue(issue: ConnectionIssue) {
-        if (!hasCredentials) {
+        if (!hasCredentials()) {
             return // Not connected, nothing to resolve
         }
         if (!TraktSettings.setConnectionIssue(context, issue)) {
@@ -109,8 +125,7 @@ class TraktCredentials private constructor(context: Context) {
      * Only removes the access token, but keeps the username.
      */
     private fun removeAccessToken() {
-        hasCredentials = false
-        setAccessToken(null)
+        TraktOAuthSettings.storeAccessToken(context, null)
     }
 
     /**
@@ -136,19 +151,15 @@ class TraktCredentials private constructor(context: Context) {
      * is sufficient.
      */
     val accessToken: String?
-        get() {
-            val account = AccountUtils.getAccount(context) ?: return null
-            val manager = AccountManager.get(context)
-            return manager.getPassword(account)
-        }
+        get() = TraktOAuthSettings.getAccessToken(context)
 
     /**
-     * Stores the given access token.
+     * Stores the given access token. Returns `false` if storing failed.
      */
     @Synchronized
-    fun storeAccessToken(accessToken: String) {
+    fun storeAccessToken(accessToken: String): Boolean {
         require(!TextUtils.isEmpty(accessToken)) { "Access token is null or empty." }
-        hasCredentials = setAccessToken(accessToken)
+        return TraktOAuthSettings.storeAccessToken(context, accessToken)
     }
 
     /**
@@ -176,25 +187,6 @@ class TraktCredentials private constructor(context: Context) {
             .commit()
     }
 
-    private fun setAccessToken(accessToken: String?): Boolean {
-        var account = AccountUtils.getAccount(context)
-        if (account == null) {
-            // try to create a new account
-            AccountUtils.createAccount(context)
-        }
-
-        account = AccountUtils.getAccount(context)
-        if (account == null) {
-            // give up
-            return false
-        }
-
-        val manager = AccountManager.get(context)
-        manager.setPassword(account, accessToken)
-
-        return true
-    }
-
     /**
      * Tries to refresh the current access token. Returns `false` on failure.
      *
@@ -214,34 +206,35 @@ class TraktCredentials private constructor(context: Context) {
         Timber.d("refreshAccessToken: have refresh token, request to refresh")
 
         // Try to get a new access token from Trakt
-        var accessToken: String? = null
-        var refreshToken: String? = null
-        var expiresIn: Long = -1
-        try {
+        val (accessToken, refreshToken, expiresIn) = try {
             val response = trakt.refreshAccessToken(oldRefreshToken)
             val token = response.body()
             if (response.isSuccessful && token != null) {
-                accessToken = token.access_token
-                refreshToken = token.refresh_token
-                expiresIn = token.expires_in?.toLong() ?: 0
+                Triple<String?, String?, Long>(
+                    token.access_token,
+                    token.refresh_token,
+                    token.expires_in?.toLong() ?: EXPIRES_IN_NO_VALUE
+                )
             } else {
                 if (!TraktV2.isUnauthorized(response)) {
                     Errors.logAndReport("refresh access token", response)
                 }
+                Triple(null, null, EXPIRES_IN_NO_VALUE)
             }
         } catch (e: Exception) {
             Errors.logAndReport("refresh access token", e)
+            Triple(null, null, EXPIRES_IN_NO_VALUE)
         }
 
         // Is the returned data valid?
-        if (TextUtils.isEmpty(accessToken) || TextUtils.isEmpty(refreshToken) || expiresIn < 1) {
+        if (accessToken.isNullOrEmpty() || refreshToken.isNullOrEmpty() || expiresIn < 1) {
             Timber.e("refreshAccessToken: returned data not valid")
             return false
         }
 
         // store the new access token, refresh token and expiry date
-        if (!setAccessToken(accessToken)
-            || !TraktOAuthSettings.storeRefreshData(context, refreshToken!!, expiresIn)) {
+        if (!storeAccessToken(accessToken)
+            || !TraktOAuthSettings.storeRefreshData(context, refreshToken, expiresIn)) {
             Timber.e("refreshAccessToken: saving failed")
             return false
         }
@@ -253,6 +246,10 @@ class TraktCredentials private constructor(context: Context) {
     companion object {
         private const val KEY_USERNAME = "com.battlelancer.seriesguide.traktuser"
         private const val KEY_DISPLAYNAME = "com.battlelancer.seriesguide.traktuser.name"
+
+        /** An access token that is invalid, see [migrateAccessToken]. */
+        private const val MIGRATED_ACCESS_TOKEN = "invalid-migrated-token"
+        private const val EXPIRES_IN_NO_VALUE = 0L
 
         @SuppressLint("StaticFieldLeak")
         private var instance: TraktCredentials? = null

@@ -7,11 +7,34 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.text.format.DateUtils
 
+/**
+ * Stores the Trakt OAuth tokens.
+ *
+ * Note: this settings file is included in Auto Backup and device transfer on purpose, so Trakt
+ * stays connected after restoring or moving to a new device.
+ */
 object TraktOAuthSettings {
 
+    private const val KEY_ACCESS_TOKEN = "trakt.access_token"
     private const val KEY_REFRESH_TOKEN = "trakt.refresh_token"
     private const val KEY_ACCESS_TOKEN_EXPIRY_DATE = "trakt.access_token_expiry"
     private const val SETTINGS_FILE = "trakt-oauth-settings"
+
+    /**
+     * Returns the access token or `null` if there is none.
+     */
+    fun getAccessToken(context: Context): String? =
+        getSettings(context).getString(KEY_ACCESS_TOKEN, null)
+
+    /**
+     * Stores the access token, or removes it if `null`.
+     *
+     * @return Returns true if the new value was successfully written to persistent storage.
+     */
+    fun storeAccessToken(context: Context, accessToken: String?): Boolean =
+        getSettings(context).edit()
+            .putString(KEY_ACCESS_TOKEN, accessToken)
+            .commit()
 
     /**
      * Returns the refresh token or `null` if there is none.

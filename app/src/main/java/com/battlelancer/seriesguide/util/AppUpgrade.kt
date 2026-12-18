@@ -3,6 +3,7 @@
 
 package com.battlelancer.seriesguide.util
 
+import android.accounts.AccountManager
 import android.content.Context
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
@@ -13,6 +14,7 @@ import com.battlelancer.seriesguide.extensions.ExtensionManager
 import com.battlelancer.seriesguide.provider.SgRoomDatabase
 import com.battlelancer.seriesguide.settings.AppSettings
 import com.battlelancer.seriesguide.streaming.StreamingSearch
+import com.battlelancer.seriesguide.sync.AccountUtils
 import com.battlelancer.seriesguide.traktapi.TraktSettings
 import com.uwetrottmann.androidutils.AndroidUtils
 import kotlinx.coroutines.Dispatchers
@@ -135,6 +137,20 @@ class AppUpgrade(
             // items with unknown type. So reset lists sync, so items with the new movie type,
             // potentially added by other, already upgraded devices, are added to lists.
             HexagonSettings.resetLastListsSyncTime(context)
+        }
+
+        if (lastVersion <= SgApp.RELEASE_VERSION_2026_6_0) {
+            // The Trakt access token is now stored in TraktOAuthSettings.
+            // Clean up an existing one from the sync account.
+            // It's not an issue if this fails: the token is only valid for a short time and on
+            // migration it is refreshed, so typically invalidated even sooner.
+            AccountUtils.getAccount(context)?.let { account ->
+                try {
+                    AccountManager.get(context).setPassword(account, null)
+                } catch (e: Exception) {
+                    Timber.e(e, "Failed to clear account password")
+                }
+            }
         }
     }
 
