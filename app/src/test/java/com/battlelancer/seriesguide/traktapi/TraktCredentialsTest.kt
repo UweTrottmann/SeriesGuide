@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Tests migrating the access token from the system account, see
+ * Tests storing tokens and migrating the access token from the system account, see
  * `TraktCredentials.migrateAccessToken()`.
  *
  * As the migration runs when [TraktCredentials] is created, tests create new instances instead
@@ -26,10 +26,21 @@ class TraktCredentialsTest {
 
     companion object {
         private const val TEST_USERNAME = "username"
+        private const val TEST_ACCESS_TOKEN = "access-token"
         private const val TEST_REFRESH_TOKEN = "refresh-token"
+        private const val TEST_EXPIRES_IN = 3600L // 1 hour
     }
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
+
+    private fun TraktCredentials.storeTokens(accessToken: String, refreshToken: String) =
+        storeTokens(accessToken, refreshToken, TEST_EXPIRES_IN)
+
+    private fun TraktCredentials.storeRefreshedTokens(
+        oldRefreshToken: String,
+        accessToken: String,
+        refreshToken: String
+    ) = storeRefreshedTokens(oldRefreshToken, accessToken, refreshToken, TEST_EXPIRES_IN)
 
     /**
      * Stores a username like an install where the access token was still stored in the system
@@ -53,13 +64,44 @@ class TraktCredentialsTest {
     @Test
     fun storeTokens_storesBoth() {
         val credentials = TraktCredentials(context)
-        val testAccessToken = "access-token"
 
-        assertThat(credentials.storeTokens(testAccessToken, TEST_REFRESH_TOKEN, 3600)).isTrue()
+        assertThat(credentials.storeTokens(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)).isTrue()
 
-        assertThat(credentials.accessToken).isEqualTo(testAccessToken)
+        assertThat(credentials.accessToken).isEqualTo(TEST_ACCESS_TOKEN)
         assertThat(credentials.refreshToken).isEqualTo(TEST_REFRESH_TOKEN)
         assertThat(credentials.hasCredentials()).isTrue()
+    }
+
+    @Test
+    fun storeRefreshedTokens_oldRefreshTokenMatches_stores() {
+        val credentials = TraktCredentials(context)
+        credentials.storeTokens(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+        val newAccessToken = "new-access-token"
+        val newRefreshToken = "new-refresh-token"
+
+        val stored = credentials.storeRefreshedTokens(
+            TEST_REFRESH_TOKEN, newAccessToken, newRefreshToken
+        )
+
+        assertThat(stored).isTrue()
+        assertThat(credentials.accessToken).isEqualTo(newAccessToken)
+        assertThat(credentials.refreshToken).isEqualTo(newRefreshToken)
+    }
+
+    @Test
+    fun storeRefreshedTokens_afterRemoveCredentials_discards() {
+        val credentials = TraktCredentials(context)
+        credentials.storeTokens(TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN)
+        credentials.removeCredentials()
+
+        val stored = credentials.storeRefreshedTokens(
+            TEST_REFRESH_TOKEN, "new-access-token", "new-refresh-token"
+        )
+
+        assertThat(stored).isFalse()
+        assertThat(credentials.accessToken).isNull()
+        assertThat(credentials.refreshToken).isNull()
+        assertThat(credentials.hasCredentials()).isFalse()
     }
 
     @Test
@@ -99,12 +141,13 @@ class TraktCredentialsTest {
     @Test
     fun migrate_hasNewAccessToken_keepsIt() {
         storeUsername()
-        val testAccessToken = "access-token"
-        TraktOAuthSettings.storeTokens(context, testAccessToken, TEST_REFRESH_TOKEN, 3600)
+        TraktOAuthSettings.storeTokens(
+            context, TEST_ACCESS_TOKEN, TEST_REFRESH_TOKEN, TEST_EXPIRES_IN
+        )
 
         val credentials = TraktCredentials(context)
 
-        assertThat(credentials.accessToken).isEqualTo(testAccessToken)
+        assertThat(credentials.accessToken).isEqualTo(TEST_ACCESS_TOKEN)
         assertThat(credentials.hasCredentials()).isTrue()
     }
 

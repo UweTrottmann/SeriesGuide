@@ -218,7 +218,8 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
      *
      * Note: calls to this must be synchronized, currently
      * [com.battlelancer.seriesguide.util.AllApisAuthenticator] makes sure only one refresh runs
-     * at a time.
+     * at a time. The request itself is not synchronized with other changes to the credentials,
+     * see [storeRefreshedTokens] for how that is handled.
      */
     fun refreshAccessToken(trakt: TraktV2): Boolean {
         // Is there a refresh token?
@@ -257,13 +258,34 @@ class TraktCredentials @VisibleForTesting constructor(context: Context) {
         }
 
         // store the new access token, refresh token and expiry date
-        if (!storeTokens(accessToken, refreshToken, expiresIn)) {
+        if (!storeRefreshedTokens(oldRefreshToken, accessToken, refreshToken, expiresIn)) {
             Timber.e("refreshAccessToken: saving failed")
             return false
         }
 
         Timber.d("refreshAccessToken: success")
         return true
+    }
+
+    /**
+     * Stores the tokens obtained by [refreshAccessToken], unless the refresh token changed while
+     * the refresh request was running, for example because the user disconnected. Then the result
+     * is outdated and storing it would restore the removed credentials. This also guards against
+     * replacing newer tokens, like from signing in again. Returns `false` if not stored.
+     */
+    @VisibleForTesting
+    @Synchronized
+    internal fun storeRefreshedTokens(
+        oldRefreshToken: String,
+        accessToken: String,
+        refreshToken: String,
+        expiresIn: Long
+    ): Boolean {
+        if (this.refreshToken != oldRefreshToken) {
+            Timber.w("refreshAccessToken: credentials changed while refreshing, discard")
+            return false
+        }
+        return storeTokens(accessToken, refreshToken, expiresIn)
     }
 
     companion object {
