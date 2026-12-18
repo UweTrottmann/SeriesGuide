@@ -55,6 +55,8 @@ Source files start with SPDX headers like:
   component or class name.
 - In the body, briefly explain the motivation for the change: why it is needed, not what the
   diff already shows. Trivial commits, like `Rename .java to .kt`, don't need a body.
+- Keep every line of the commit message at most 72 characters long: keep the subject short and
+  hard-wrap the body.
 - Keep commits focused, one logical change each.
 - Don't add attribution lines (like `Co-Authored-By`) to commit messages.
 
