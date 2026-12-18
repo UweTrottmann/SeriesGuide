@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.text.TextUtils
 import android.widget.Toast
+import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.content.getSystemService
@@ -25,8 +26,10 @@ import timber.log.Timber
 
 /**
  * Manages the user's Trakt credentials.
+ *
+ * Use via [get]. The constructor is for testing purposes only.
  */
-class TraktCredentials private constructor(context: Context) {
+class TraktCredentials @VisibleForTesting constructor(context: Context) {
 
     private val context: Context = context.applicationContext
 
@@ -242,7 +245,8 @@ class TraktCredentials private constructor(context: Context) {
         private const val KEY_DISPLAYNAME = "com.battlelancer.seriesguide.traktuser.name"
 
         /** An access token that is invalid, see [migrateAccessToken]. */
-        private const val MIGRATED_ACCESS_TOKEN = "invalid-migrated-token"
+        @VisibleForTesting
+        const val MIGRATED_ACCESS_TOKEN = "invalid-migrated-token"
         private const val EXPIRES_IN_NO_VALUE = 0L
 
         @SuppressLint("StaticFieldLeak")
