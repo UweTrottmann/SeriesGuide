@@ -39,10 +39,16 @@ class NetworkJobProcessor(private val context: Context) {
         // While there is a Trakt connection issue, keep all jobs (also holds back sending them to
         // Cloud) so they are sent to Trakt once the user resolves the issue, or only to Cloud once
         // the user disconnects Trakt instead.
+        // Except for an account limit issue: removing items helps to resolve it, so keep sending
+        // jobs. Jobs adding items that exceed the limit fail and are removed, like before.
         // Note: must not get to doNetworkJob as it would complete jobs without sending to Trakt.
-        if (shouldSendToTrakt && TraktSettings.hasConnectionIssue(context)) {
-            Timber.d("Trakt connection issue, skip processing jobs")
-            return
+        if (shouldSendToTrakt) {
+            val connectionIssue = TraktSettings.getConnectionIssue(context)
+            if (connectionIssue != null
+                && connectionIssue !is TraktSettings.ConnectionIssue.AccountLimit) {
+                Timber.d("Trakt connection issue, skip processing jobs")
+                return
+            }
         }
 
         // query for jobs

@@ -128,8 +128,10 @@ class ConnectTraktCredentialsFragment : Fragment() {
         }
 
         val message = TraktCredentials.get(requireContext()).getConnectionIssueMessage(issue)
-        // While there is a connection issue, jobs are not processed, so also not sent to Cloud
-        textView.text = if (HexagonSettings.isEnabled(requireContext())) {
+        // While there is a connection issue, jobs are not processed, so also not sent to Cloud,
+        // except for an account limit issue (see NetworkJobProcessor)
+        textView.text = if (issue !is ConnectionIssue.AccountLimit
+            && HexagonSettings.isEnabled(requireContext())) {
             "$message\n\n${getString(R.string.trakt_connection_issue_cloud)}"
         } else {
             message

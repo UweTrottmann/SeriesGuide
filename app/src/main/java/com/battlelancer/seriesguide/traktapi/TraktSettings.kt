@@ -89,7 +89,8 @@ object TraktSettings {
 
     /**
      * An issue with the Trakt connection that the user has to resolve. While there is one, syncing
-     * with Trakt and sending network jobs is skipped. The [value] is stored, so do not change it.
+     * with Trakt and, except for [AccountLimit], sending network jobs is skipped. The [value] is
+     * stored, so do not change it.
      */
     sealed class ConnectionIssue(val value: String) {
         /** The access token is invalid, the user has to sign in again. */
