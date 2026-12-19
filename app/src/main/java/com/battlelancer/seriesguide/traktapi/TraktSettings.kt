@@ -91,19 +91,48 @@ object TraktSettings {
      * An issue with the Trakt connection that the user has to resolve. While there is one, syncing
      * with Trakt and sending network jobs is skipped. The [value] is stored, so do not change it.
      */
-    enum class ConnectionIssue(val value: String) {
+    sealed class ConnectionIssue(val value: String) {
         /** The access token is invalid, the user has to sign in again. */
-        AUTH("auth"),
-
-        /** An account limit (list or item count, ...) was exceeded. */
-        ACCOUNT_LIMIT("account_limit"),
+        data object Auth : ConnectionIssue("auth")
 
         /** The account is locked, the user has to contact Trakt support. */
-        ACCOUNT_LOCKED("account_locked");
+        data object AccountLocked : ConnectionIssue("account_locked")
+
+        /**
+         * An account limit (list or item count, ...) was exceeded. The subtype says where, if
+         * known.
+         */
+        sealed class AccountLimit(value: String) : ConnectionIssue(value) {
+            /** It is not known which limit was exceeded. */
+            data object Unspecified : AccountLimit("account_limit")
+
+            /** Adding to the watched history failed. */
+            data object WatchedHistory : AccountLimit("account_limit_watched_history")
+
+            /** Adding to the watchlist failed. */
+            data object Watchlist : AccountLimit("account_limit_watchlist")
+
+            /** Adding to the collection (library) failed. */
+            data object Library : AccountLimit("account_limit_library")
+
+            /** Adding a note failed. */
+            data object Notes : AccountLimit("account_limit_notes")
+        }
 
         companion object {
-            fun fromValue(value: String?): ConnectionIssue? =
-                entries.find { it.value == value }
+            private val all: List<ConnectionIssue> by lazy {
+                listOf(
+                    Auth,
+                    AccountLocked,
+                    AccountLimit.Unspecified,
+                    AccountLimit.WatchedHistory,
+                    AccountLimit.Watchlist,
+                    AccountLimit.Library,
+                    AccountLimit.Notes
+                )
+            }
+
+            fun fromValue(value: String?): ConnectionIssue? = all.find { it.value == value }
         }
     }
 
@@ -331,7 +360,7 @@ object TraktSettings {
     /**
      * Stores the [issue] until the user resolves it, see [clearConnectionIssue].
      *
-     * If there already is one, keeps it, unless [issue] is [ConnectionIssue.AUTH] as nothing
+     * If there already is one, keeps it, unless [issue] is [ConnectionIssue.Auth] as nothing
      * works without valid auth.
      *
      * Use [TraktCredentials.reportConnectionIssue] instead to also notify the user.
@@ -342,7 +371,7 @@ object TraktSettings {
     fun setConnectionIssue(context: Context, issue: ConnectionIssue): Boolean {
         val currentIssue = getConnectionIssue(context)
         if (currentIssue == issue) return false
-        if (currentIssue != null && issue != ConnectionIssue.AUTH) return false
+        if (currentIssue != null && issue != ConnectionIssue.Auth) return false
         Timber.w("Trakt connection issue: %s", issue)
         PreferenceManager.getDefaultSharedPreferences(context).edit {
             putString(KEY_CONNECTION_ISSUE, issue.value)

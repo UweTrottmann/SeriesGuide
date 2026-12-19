@@ -127,11 +127,7 @@ class ConnectTraktCredentialsFragment : Fragment() {
             return
         }
 
-        val message = when (issue) {
-            ConnectionIssue.AUTH -> R.string.trakt_connection_issue_auth
-            ConnectionIssue.ACCOUNT_LIMIT -> R.string.trakt_connection_issue_limit
-            ConnectionIssue.ACCOUNT_LOCKED -> R.string.trakt_error_account_locked
-        }.let { getString(it) }
+        val message = TraktCredentials.get(requireContext()).getConnectionIssueMessage(issue)
         // While there is a connection issue, jobs are not processed, so also not sent to Cloud
         textView.text = if (HexagonSettings.isEnabled(requireContext())) {
             "$message\n\n${getString(R.string.trakt_connection_issue_cloud)}"
@@ -141,7 +137,7 @@ class ConnectTraktCredentialsFragment : Fragment() {
         textView.isGone = false
 
         button.isEnabled = true
-        if (issue == ConnectionIssue.AUTH) {
+        if (issue == ConnectionIssue.Auth) {
             button.setText(R.string.trakt_action_sign_in)
             button.setOnClickListener {
                 // Like connecting, but clears the connection issue only for the same account

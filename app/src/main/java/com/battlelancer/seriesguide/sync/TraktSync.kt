@@ -4,7 +4,6 @@
 package com.battlelancer.seriesguide.sync
 
 import android.content.Context
-import com.battlelancer.seriesguide.R
 import com.battlelancer.seriesguide.SgApp
 import com.battlelancer.seriesguide.movies.tools.MovieTools
 import com.battlelancer.seriesguide.shows.tools.ShowTools2
@@ -198,20 +197,25 @@ class TraktSync(
      * Reports auth errors, if the account limit was exceeded or the account is locked as a
      * [ConnectionIssue] so syncing is skipped until the user resolves it. Logs and reports other
      * errors.
+     *
+     * Pass the account [limit] the request could exceed, so the user can be told where the limit
+     * was hit.
      */
-    fun <T> handleUnsuccessfulResponse(response: Response<T>, action: String) {
+    fun <T> handleUnsuccessfulResponse(
+        response: Response<T>,
+        action: String,
+        limit: ConnectionIssue.AccountLimit = ConnectionIssue.AccountLimit.Unspecified
+    ) {
         if (SgTrakt.isUnauthorized(context, response)) {
             return // Do not report auth errors.
         } else if (TraktV2.isAccountLimitExceeded(response)) {
             // Currently should only occur on initial sync when uploading items to watchlist or
             // collection (notes upload has its own error handling).
-            progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_limit_exceeded_upload))
-            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LIMIT)
+            reportConnectionIssue(limit)
         } else if (TraktV2.isAccountLocked(response)) {
             // Note: Even though uploading typically happens after signing in, which should
             // detect locked accounts, it's possible an account becomes locked afterwards.
-            progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_account_locked))
-            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LOCKED)
+            reportConnectionIssue(ConnectionIssue.AccountLocked)
         }
         Errors.logAndReport(action, response)
     }
@@ -220,20 +224,19 @@ class TraktSync(
      * Like [handleUnsuccessfulResponse], but for [TraktTools4] responses that are already logged
      * and reported. Does nothing if [response] is not one of the handled [TraktErrorResponse].
      */
-    fun handleErrorResponse(response: TraktNonNullResponse<*>) {
+    fun handleErrorResponse(
+        response: TraktNonNullResponse<*>,
+        limit: ConnectionIssue.AccountLimit = ConnectionIssue.AccountLimit.Unspecified
+    ) {
         when (response) {
             is TraktErrorResponse.IsUnauthorized -> {
-                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
+                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.Auth)
             }
 
-            is TraktErrorResponse.IsAccountLimitExceeded -> {
-                progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_limit_exceeded_upload))
-                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LIMIT)
-            }
+            is TraktErrorResponse.IsAccountLimitExceeded -> reportConnectionIssue(limit)
 
             is TraktErrorResponse.IsAccountLocked -> {
-                progress.setImportantMessageIfNone(context.getString(R.string.trakt_error_account_locked))
-                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.ACCOUNT_LOCKED)
+                reportConnectionIssue(ConnectionIssue.AccountLocked)
             }
 
             // Don't use else to get a compiler error if new types are added.
@@ -242,6 +245,15 @@ class TraktSync(
             is TraktNonNullResponse.Success -> {
             }
         }
+    }
+
+    /**
+     * Shows the message for the [issue] as the sync status and reports it.
+     */
+    private fun reportConnectionIssue(issue: ConnectionIssue) {
+        val credentials = TraktCredentials.get(context)
+        progress.setImportantMessageIfNone(credentials.getConnectionIssueMessage(issue))
+        credentials.reportConnectionIssue(issue)
     }
 
 }

@@ -136,7 +136,7 @@ object TraktTools3 {
                     if (TraktV2.isAccountLocked(response)) {
                         // Only used when syncing, so report connection issue to skip syncing
                         TraktCredentials.get(context)
-                            .reportConnectionIssue(ConnectionIssue.ACCOUNT_LOCKED)
+                            .reportConnectionIssue(ConnectionIssue.AccountLocked)
                     }
                     Errors.logAndReport(action, response)
                 }

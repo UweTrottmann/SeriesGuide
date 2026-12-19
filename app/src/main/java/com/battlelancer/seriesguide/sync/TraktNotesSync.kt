@@ -6,6 +6,7 @@ package com.battlelancer.seriesguide.sync
 import com.battlelancer.seriesguide.provider.SgRoomDatabase
 import com.battlelancer.seriesguide.shows.database.SgShow2Helper
 import com.battlelancer.seriesguide.traktapi.TraktSettings
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktNonNullResponse
 import com.battlelancer.seriesguide.util.Errors
 import com.battlelancer.seriesguide.util.TimeTools
@@ -181,7 +182,10 @@ class TraktNotesSync(
                         else -> {
                             // Reports auth, account limit and locked connection issues,
                             // for other errors just fail to display generic error.
-                            traktSync.handleErrorResponse(response)
+                            traktSync.handleErrorResponse(
+                                response,
+                                ConnectionIssue.AccountLimit.Notes
+                            )
                             null
                         }
                     }

@@ -44,7 +44,7 @@ class SgTrakt(
 
     /**
      * Performs a [TraktTools4] [call]. On [TraktErrorResponse.IsUnauthorized] will
-     * [TraktCredentials.reportConnectionIssue] with [ConnectionIssue.AUTH].
+     * [TraktCredentials.reportConnectionIssue] with [ConnectionIssue.Auth].
      *
      * Note: not handling in [TraktTools4.awaitTraktCall] to not require [Context] or other Android
      * APIs for it.
@@ -54,7 +54,7 @@ class SgTrakt(
     ): TraktResponse<T> {
         val response = call()
         if (response is TraktErrorResponse.IsUnauthorized) {
-            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
+            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.Auth)
         }
         return response
     }
@@ -67,7 +67,7 @@ class SgTrakt(
     ): TraktNonNullResponse<T> {
         val response = call()
         if (response is TraktErrorResponse.IsUnauthorized) {
-            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
+            TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.Auth)
         }
         return response
     }
@@ -76,13 +76,13 @@ class SgTrakt(
 
         /**
          * Returns if the request was not authorized. If it was, also calls
-         * [TraktCredentials.reportConnectionIssue] with [ConnectionIssue.AUTH] to notify the user.
+         * [TraktCredentials.reportConnectionIssue] with [ConnectionIssue.Auth] to notify the user.
          */
         @JvmStatic
         fun isUnauthorized(context: Context, response: Response<*>): Boolean {
             if (isUnauthorized(response)) {
                 // Current access token is invalid, notify user to sign in again
-                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
+                TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.Auth)
                 return true
             } else {
                 return false

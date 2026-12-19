@@ -10,6 +10,7 @@ import com.battlelancer.seriesguide.movies.tools.MovieTools
 import com.battlelancer.seriesguide.provider.SeriesGuideContract.Movies
 import com.battlelancer.seriesguide.provider.SgRoomDatabase
 import com.battlelancer.seriesguide.traktapi.TraktSettings
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktNonNullResponse.Success
 import com.battlelancer.seriesguide.util.DBUtils
 import com.battlelancer.seriesguide.util.Errors
@@ -261,12 +262,14 @@ class TraktMovieSync(
 
         // Upload.
         var action = ""
+        var limit: ConnectionIssue.AccountLimit = ConnectionIssue.AccountLimit.Unspecified
         val items = SyncItems()
         var response: Response<SyncResponse?>? = null
         try {
             if (toCollectOnTrakt.isNotEmpty()) {
                 val moviesToCollect = convertToSyncMovieList(toCollectOnTrakt)
                 action = "add movies to collection"
+                limit = ConnectionIssue.AccountLimit.Library
                 items.movies(moviesToCollect)
                 response = traktSync.sync.addItemsToCollection(items).execute()
             }
@@ -274,6 +277,7 @@ class TraktMovieSync(
                 if (toWatchlistOnTrakt.isNotEmpty()) {
                     val moviesToWatchlist = convertToSyncMovieList(toWatchlistOnTrakt)
                     action = "add movies to watchlist"
+                    limit = ConnectionIssue.AccountLimit.Watchlist
                     items.movies(moviesToWatchlist)
                     response = traktSync.sync.addItemsToWatchlist(items).execute()
                 }
@@ -284,6 +288,7 @@ class TraktMovieSync(
                     // Note: not setting a watched date (because not having one),
                     // so Trakt will use the date of this upload.
                     action = "add movies to watched history"
+                    limit = ConnectionIssue.AccountLimit.WatchedHistory
                     items.movies(moviesToSetWatched)
                     response = traktSync.sync.addItemsToWatchedHistory(items).execute()
                 }
@@ -293,7 +298,7 @@ class TraktMovieSync(
             return false
         }
         if (response != null && !response.isSuccessful) {
-            traktSync.handleUnsuccessfulResponse(response, action)
+            traktSync.handleUnsuccessfulResponse(response, action, limit)
             return false
         }
 

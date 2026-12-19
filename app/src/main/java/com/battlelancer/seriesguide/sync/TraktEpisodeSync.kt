@@ -13,6 +13,7 @@ import com.battlelancer.seriesguide.shows.database.SgEpisode2WatchedUpdate
 import com.battlelancer.seriesguide.shows.episodes.EpisodeFlags
 import com.battlelancer.seriesguide.shows.episodes.EpisodeTools
 import com.battlelancer.seriesguide.traktapi.TraktSettings
+import com.battlelancer.seriesguide.traktapi.TraktSettings.ConnectionIssue
 import com.battlelancer.seriesguide.traktapi.TraktTools
 import com.battlelancer.seriesguide.traktapi.TraktTools4.TraktNonNullResponse.Success
 import com.battlelancer.seriesguide.util.Errors
@@ -532,7 +533,11 @@ class TraktEpisodeSync(
             return if (response.isSuccessful) {
                 true
             } else {
-                traktSync.handleUnsuccessfulResponse(response, action)
+                val limit = when (flag) {
+                    Flag.WATCHED -> ConnectionIssue.AccountLimit.WatchedHistory
+                    Flag.COLLECTED -> ConnectionIssue.AccountLimit.Library
+                }
+                traktSync.handleUnsuccessfulResponse(response, action, limit)
                 false
             }
         } catch (e: Exception) {

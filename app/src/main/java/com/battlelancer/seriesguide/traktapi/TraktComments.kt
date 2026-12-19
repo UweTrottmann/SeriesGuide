@@ -123,7 +123,7 @@ class TraktComments(
                             context.getString(R.string.trakt_error_credentials)
                         }
                     } else {
-                        TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.AUTH)
+                        TraktCredentials.get(context).reportConnectionIssue(ConnectionIssue.Auth)
                         errorMessageOrNull = context.getString(R.string.trakt_error_credentials)
                     }
                 } else {

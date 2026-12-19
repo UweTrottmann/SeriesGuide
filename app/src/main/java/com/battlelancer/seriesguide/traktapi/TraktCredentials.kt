@@ -56,7 +56,7 @@ class TraktCredentials private constructor(context: Context) {
      * If connected, stores the connection [issue] (see [TraktSettings.setConnectionIssue]) and if
      * it changed shows a notification that sends the user to the Trakt connect screen.
      *
-     * Keeps the access token and username, so for [ConnectionIssue.AUTH] the user can sign in to
+     * Keeps the access token and username, so for [ConnectionIssue.Auth] the user can sign in to
      * the same account again.
      */
     @Synchronized
@@ -68,11 +68,7 @@ class TraktCredentials private constructor(context: Context) {
             return // Connection issue already stored, user was already notified
         }
 
-        val message = when (issue) {
-            ConnectionIssue.AUTH -> R.string.trakt_connection_issue_auth
-            ConnectionIssue.ACCOUNT_LIMIT -> R.string.trakt_connection_issue_limit
-            ConnectionIssue.ACCOUNT_LOCKED -> R.string.trakt_error_account_locked
-        }.let { context.getString(it) }
+        val message = getConnectionIssueMessage(issue)
 
         val nb = NotificationCompat.Builder(context, SgApp.NOTIFICATION_CHANNEL_ERRORS)
         NotificationSettings.setDefaultsForChannelErrors(context, nb)
@@ -95,6 +91,35 @@ class TraktCredentials private constructor(context: Context) {
 
         val nm = context.getSystemService<NotificationManager>()
         nm?.notify(SgApp.NOTIFICATION_TRAKT_AUTH_ID, nb.build())
+    }
+
+    /**
+     * Returns a message that explains the connection [issue] and what to do about it.
+     */
+    fun getConnectionIssueMessage(issue: ConnectionIssue): String {
+        return when (issue) {
+            ConnectionIssue.Auth -> context.getString(R.string.trakt_connection_issue_auth)
+            ConnectionIssue.AccountLocked -> context.getString(R.string.trakt_error_account_locked)
+            is ConnectionIssue.AccountLimit -> {
+                val type = when (issue) {
+                    ConnectionIssue.AccountLimit.Unspecified -> null
+                    ConnectionIssue.AccountLimit.WatchedHistory ->
+                        R.string.trakt_connection_issue_limit_history
+                    ConnectionIssue.AccountLimit.Watchlist ->
+                        R.string.trakt_connection_issue_limit_watchlist
+                    ConnectionIssue.AccountLimit.Library ->
+                        R.string.trakt_connection_issue_limit_library
+                    ConnectionIssue.AccountLimit.Notes ->
+                        R.string.trakt_connection_issue_limit_notes
+                }
+                // All are complete sentences, so they can be translated separately.
+                listOfNotNull(
+                    R.string.trakt_connection_issue_limit,
+                    type,
+                    R.string.trakt_connection_issue_limit_generic
+                ).joinToString(" ") { context.getString(it) }
+            }
+        }
     }
 
     /**

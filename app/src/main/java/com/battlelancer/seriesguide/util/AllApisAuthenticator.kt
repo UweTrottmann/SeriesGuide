@@ -75,7 +75,7 @@ class AllApisAuthenticator @Inject constructor(
             }
 
             // If a previous refresh failed, do not try again until the user has signed in again.
-            if (TraktSettings.getConnectionIssue(context) == ConnectionIssue.AUTH) {
+            if (TraktSettings.getConnectionIssue(context) == ConnectionIssue.Auth) {
                 Timber.d("Trakt auth connection issue, do not refresh access token")
                 return null
             }
