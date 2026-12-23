@@ -8,15 +8,15 @@
 Releases marked with 🧪 (or previously with the "beta" suffix) were released on
 [the preview program](https://www.seriesgui.de/help/how-to/basics/preview) only.
 
-### Next release
+## Version 2026.6
+
+### 2026.6.1 - 2026-12-23 🧪
 
 * 🔧 Discover: add search link.
 * 🔨 Use system color also replaces the background and selected item color.
 * 🔨 Cloud: don't mark sync successful in some rare error cases which could have let to not all changes getting downloaded.
 * 🔨 Episode details: keep stream search button disabled when there are no providers.
 * 🔧 Update Trakt logos.
-
-## Version 2026.6
 
 ### 2026.6.0 - 2026-12-11 🧪
 
