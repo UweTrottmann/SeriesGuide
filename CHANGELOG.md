@@ -10,6 +10,8 @@ Releases marked with 🧪 (or previously with the "beta" suffix) were released o
 
 ### Next release
 
+* 🔧 Update Trakt logos.
+
 ## Version 2026.6
 
 * 🔧 Discover: add search link.
